@@ -178,7 +178,10 @@ npm test
 ```
 
 Os testes de integração precisam de um Postgres acessível via
-`DATABASE_URL` (o serviço `db` do compose atende). A suíte cobre
+`DATABASE_URL` (o serviço `db` do compose atende). O `npm test` roda os
+arquivos em série (`--test-concurrency=1`) porque eles compartilham o
+mesmo banco e a suíte de migrations faz `DROP SCHEMA`; em paralelo um
+arquivo derrubaria o schema debaixo do outro. A suíte cobre
 validação de CPF, schema do checkout, criação/idempotência de pedidos,
 transições de estado, dedupe/órfaos/stale do webhook, assinatura HMAC,
 simulador, download do PDF e migrations. Dentro do compose dá para rodar
@@ -228,10 +231,27 @@ habilitado para demonstração).
 
 ## Uso de IA
 
-Usei assistentes de IA (modelos de linguagem via linha de comando) como
-apoio em pontos específicos: geração de boilerplate (Dockerfile, views
-EJS e CSS), escrita de casos de teste e revisão de edge cases
-(concorrência na reserva de tentativas, ordenação de webhooks, formato da
-assinatura). Todo o código foi revisado, testado e entendido por mim; as
-decisões de arquitetura, escolha do gateway, esquema do banco, webhook
-próprio com simulador, são minhas.
+Desenvolvi este projeto com apoio de assistentes de IA via linha de
+comando, usados como ferramenta de pair programming ao longo de todo o
+trabalho. O desenho do sistema e cada decisão de produto e arquitetura
+foram minhas:
+
+- defini o escopo (loja de produto único com Pix), escolhi o gateway
+  (Juntos Se Faz), modelei o pedido com histórico de tentativas de
+  pagamento, o esquema do banco e a estratégia de webhook próprio com
+  assinatura HMAC e simulador;
+- usei a IA de forma meticulosa para me auxiliar na criação do código:
+  acelerar boilerplate (Dockerfile, compose, views EJS, CSS), explorar
+  casos de teste e servir de segunda opinião em edge cases como
+  concorrência na reserva de tentativas, ordenação de eventos de
+  webhook e formato da assinatura;
+- revisei todo o código produzido: trabalhei com PRs, li cada diff
+  antes de aprovar o merge, rodei a suíte de testes e validei os fluxos
+  de ponta a ponta (checkout, webhook, retry e download) em ambiente
+  real antes de aceitar qualquer mudança;
+- textos da interface, mensagens de erro, README e documentação
+  passaram pela mesma revisão.
+
+Resumindo: a IA entrou como apoio na escrita e na revisão; o trabalho
+de decidir o que construir, como construir e de validar o resultado
+final foi meu.
