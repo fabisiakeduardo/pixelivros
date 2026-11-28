@@ -28,7 +28,10 @@ after(async () => {
 
 test('runMigrations aplica o schema inicial', async () => {
   const aplicadas = await runMigrations();
-  assert.deepEqual(aplicadas, ['001_init']);
+  assert.deepEqual(aplicadas, [
+    '001_init',
+    '002_webhook_events_drop_signature_ok',
+  ]);
 
   const { rows } = await query<{ table_name: string }>(
     `SELECT table_name FROM information_schema.tables
@@ -48,7 +51,7 @@ test('runMigrations é idempotente', async () => {
   const { rows } = await query<{ total: string }>(
     'SELECT count(*) AS total FROM schema_migrations',
   );
-  assert.equal(rows[0].total, '1');
+  assert.equal(rows[0].total, '2');
 });
 
 test('seed do e-book existe com preço em centavos', async () => {

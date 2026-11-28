@@ -12,5 +12,3 @@ export const checkoutSchema = z.object({
   cpf: z.string().refine(isValidCpf, { message: 'CPF inválido' }),
   idempotency_key: z.uuid('Recarregue a página e tente de novo'),
 });
-
-export type CheckoutInput = z.infer<typeof checkoutSchema>;

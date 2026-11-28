@@ -36,6 +36,7 @@ export class EventoInvalidoError extends Error {
 interface TentativaRow {
   id: string;
   order_id: string;
+  attempt_no: number;
 }
 
 /**
@@ -47,7 +48,9 @@ interface TentativaRow {
  *   mesmo assim para auditoria;
  * - `stale`; a tentativa já está em estado terminal (approved/
  *   cancelled); evento atrasado/fora de ordem vira no-op;
- * - `applied`; tentativa e pedido atualizados.
+ * - `applied`; tentativa atualizada, e pedido também quando o evento é
+ *   da tentativa mais recente (evento tardio de tentativa antiga não
+ *   rebaixa um pedido com retry em andamento).
  *
  * Tudo dentro de uma única transação: se algo falhar no meio, o evento
  * não fica marcado como processado e a entrega pode ser repetida.
@@ -62,8 +65,8 @@ export async function applyGatewayEvent(
   return withTx(async (client) => {
     const dedupeKey = `${evt.paymentId}:${evt.status}`;
     const inserido = await client.query(
-      `INSERT INTO webhook_events (dedupe_key, payload, signature_ok)
-       VALUES ($1, $2, true)
+      `INSERT INTO webhook_events (dedupe_key, payload)
+       VALUES ($1, $2)
        ON CONFLICT (dedupe_key) DO NOTHING
        RETURNING id`,
       [dedupeKey, JSON.stringify(evt.raw ?? null)],
@@ -73,7 +76,9 @@ export async function applyGatewayEvent(
     }
 
     const { rows } = await client.query<TentativaRow>(
-      'SELECT id, order_id FROM payment_attempts WHERE gateway_payment_id = $1',
+      `SELECT id, order_id, attempt_no
+         FROM payment_attempts
+        WHERE gateway_payment_id = $1`,
       [evt.paymentId],
     );
     const tentativa = rows[0];
@@ -94,13 +99,22 @@ export async function applyGatewayEvent(
       return 'stale';
     }
 
-    await client.query(
-      `UPDATE orders
-          SET status = $2, updated_at = now()
-        WHERE id = $1
-          AND status NOT IN ('approved', 'cancelled')`,
-      [tentativa.order_id, mapOrderStatus(evt.status)],
+    // O status do pedido acompanha a tentativa mais recente: um evento
+    // atrasado de uma tentativa antiga (ex.: recusa que chega depois do
+    // retry) atualiza a tentativa, mas não mexe no pedido.
+    const { rows: ultimas } = await client.query<{ max: number }>(
+      'SELECT max(attempt_no) AS max FROM payment_attempts WHERE order_id = $1',
+      [tentativa.order_id],
     );
+    if (ultimas[0].max === tentativa.attempt_no) {
+      await client.query(
+        `UPDATE orders
+            SET status = $2, updated_at = now()
+          WHERE id = $1
+            AND status NOT IN ('approved', 'cancelled')`,
+        [tentativa.order_id, mapOrderStatus(evt.status)],
+      );
+    }
     return 'applied';
   });
 }

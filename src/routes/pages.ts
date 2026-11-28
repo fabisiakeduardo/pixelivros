@@ -3,14 +3,8 @@ import { Router } from 'express';
 import { query } from '../db/pool.js';
 import { formatBRL } from '../lib/money.js';
 import { formRateLimit } from '../middleware/security.js';
+import type { Produto } from '../orders/service.js';
 import { orderStatusLabel } from '../orders/statusMap.js';
-
-interface Produto {
-  id: string;
-  title: string;
-  description: string;
-  price_cents: number;
-}
 
 interface PedidoRow {
   id: string;
@@ -46,7 +40,13 @@ pagesRouter.get('/', async (_req, res, next) => {
     );
     const produto = rows[0];
     if (!produto) {
-      throw new Error('nenhum produto cadastrado');
+      res.status(503).render('erro', {
+        titulo: 'Produto indisponível',
+        status: 503,
+        mensagem:
+          'A loja está sem produto cadastrado no momento. Tente de novo mais tarde.',
+      });
+      return;
     }
     res.render('index', {
       titulo: produto.title,

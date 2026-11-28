@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
-import { Router, type Request, type Response } from 'express';
+import { Router, type Response } from 'express';
 
 import { config } from '../config.js';
 import { query } from '../db/pool.js';
 import { formatBRL } from '../lib/money.js';
 import { pixQrDataUrl } from '../lib/qrcode.js';
+import { paramId, UUID_RE } from '../lib/params.js';
 import { checkoutSchema } from '../lib/schemas.js';
 import { formRateLimit, originCheck } from '../middleware/security.js';
 import {
@@ -23,15 +24,6 @@ import {
 import { renderEbookPdf } from '../pdf/ebook.js';
 
 export const checkoutRouter = Router();
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-// Express 5 tipa req.params.* como string | string[]; :id nunca é array.
-function paramId(req: Request): string {
-  const id = req.params.id;
-  return typeof id === 'string' ? id : '';
-}
 
 async function produtoAtual(): Promise<Produto> {
   const { rows } = await query<Produto>(
