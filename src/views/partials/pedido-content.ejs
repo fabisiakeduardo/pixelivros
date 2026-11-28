@@ -18,6 +18,15 @@
     </strong>
   </p>
 
+  <% if (pedido.status === 'approved') { %>
+    <div class="download">
+      <p>Pagamento confirmado! Seu e-book já está disponível:</p>
+      <a class="botao-comprar" href="/pedido/<%= pedido.id %>/download">
+        Baixar e-book (PDF)
+      </a>
+    </div>
+  <% } %>
+
   <% if (pixCode) { %>
     <div class="pix">
       <div class="pix__qr" aria-hidden="true">

@@ -15,6 +15,7 @@ import {
   retryPayment,
   type Produto,
 } from '../orders/service.js';
+import { renderEbookPdf } from '../pdf/ebook.js';
 
 export const checkoutRouter = Router();
 
@@ -190,6 +191,54 @@ checkoutRouter.get('/api/pedidos/:id/status', async (req, res, next) => {
       body.pixCode = latestAttempt.pix_code;
     }
     res.json(body);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Nome de arquivo fixo e ASCII-safe: o Content-Disposition não carrega
+// dados do usuário, então não precisa de escaping RFC 5987.
+const DOWNLOAD_FILENAME = 'guia-pratico-pix.pdf';
+
+// Download do e-book: liberado só com pagamento aprovado. Demais status
+// (pendente, recusado, falhou, cancelado) recebem página amigável de 403.
+checkoutRouter.get('/pedido/:id/download', async (req, res, next) => {
+  try {
+    const orderId = paramId(req);
+    const view = UUID_RE.test(orderId)
+      ? await getOrderForView(orderId)
+      : null;
+    if (!view) {
+      res.status(404).render('erro', {
+        titulo: 'Pedido não encontrado',
+        status: 404,
+        mensagem: 'Não encontramos um pedido com este endereço.',
+      });
+      return;
+    }
+    if (view.order.status !== 'approved') {
+      res.status(403).render('erro', {
+        titulo: 'Download ainda não disponível',
+        status: 403,
+        mensagem:
+          'O download fica disponível após a confirmação do pagamento.',
+      });
+      return;
+    }
+
+    const doc = renderEbookPdf({
+      buyerName: view.order.customer_name,
+      orderId: view.order.id,
+      product: view.product,
+    });
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${DOWNLOAD_FILENAME}"`,
+    );
+    doc.on('error', next);
+    doc.pipe(res);
+    doc.end();
   } catch (err) {
     next(err);
   }
