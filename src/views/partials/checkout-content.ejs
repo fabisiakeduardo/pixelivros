@@ -12,7 +12,7 @@
     </ul>
   <% } %>
 
-  <form class="checkout" action="/checkout" method="post">
+  <form class="checkout" action="/checkout" method="post" data-form-checkout>
     <input type="hidden" name="idempotency_key" value="<%= idempotencyKey %>">
     <label class="campo">
       <span>Nome completo</span>
@@ -28,9 +28,14 @@
       <span>CPF</span>
       <input type="text" name="cpf" required inputmode="numeric"
              placeholder="000.000.000-00" autocomplete="off"
+             maxlength="14" data-cpf
              value="<%= valores.cpf %>">
     </label>
-    <button type="submit">Gerar Pix</button>
+    <button class="botao botao--primario botao--largo" type="submit"
+            data-submit>
+      Gerar Pix
+    </button>
     <p class="checkout__aviso">Você receberá o código Pix na próxima tela.</p>
   </form>
 </section>
+<script src="/js/checkout.js" defer></script>

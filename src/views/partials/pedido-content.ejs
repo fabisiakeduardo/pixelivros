@@ -12,7 +12,6 @@
   <p class="pedido__id">Pedido <code><%= pedido.id %></code></p>
 
   <p class="pedido__status">
-    Status:
     <strong class="status status--<%= pedido.status %>" data-status-label>
       <%= statusLabel %>
     </strong>
@@ -21,35 +20,82 @@
   <% if (pedido.status === 'approved') { %>
     <div class="download">
       <p>Pagamento confirmado! Seu e-book já está disponível:</p>
-      <a class="botao-comprar" href="/pedido/<%= pedido.id %>/download">
+      <a class="botao botao--primario botao--largo"
+         href="/pedido/<%= pedido.id %>/download">
         Baixar e-book (PDF)
       </a>
+      <p class="download__aviso">
+        Guarde o endereço desta página: é por ela que você baixa o arquivo
+        novamente quando precisar.
+      </p>
     </div>
   <% } %>
 
   <% if (pixCode) { %>
     <div class="pix">
-      <div class="pix__qr" aria-hidden="true">
-        <span>QR Code indisponível neste ambiente — use o código abaixo.</span>
-      </div>
       <label class="campo">
         <span>Pix copia e cola</span>
         <textarea class="pix__code" readonly rows="3"><%= pixCode %></textarea>
       </label>
-      <button type="button" data-copiar-pix>Copiar código Pix</button>
-      <p class="pix__aviso">Aguardando a confirmação do pagamento…</p>
+      <button class="botao botao--primario botao--largo" type="button"
+              data-copiar-pix>
+        Copiar código Pix
+      </button>
+      <p class="pix__aviso">
+        <span class="spinner" aria-hidden="true"></span>
+        Aguardando a confirmação do pagamento. Esta página atualiza
+        sozinha — pode deixar aberta.
+      </p>
+    </div>
+  <% } %>
+
+  <% if (pedido.status === 'declined' || pedido.status === 'failed') { %>
+    <div class="aviso aviso--erro" role="alert">
+      <p>
+        <% if (pedido.status === 'declined') { %>
+          O pagamento foi recusado.
+        <% } else { %>
+          O pagamento não pôde ser concluído.
+        <% } %>
+        Você pode gerar uma nova cobrança Pix e tentar de novo — sem
+        custo adicional.
+      </p>
+      <% if (ultimaTentativa && ultimaTentativa.refuse_reason) { %>
+        <p class="aviso__detalhe">
+          Motivo informado: <code><%= ultimaTentativa.refuse_reason %></code>
+        </p>
+      <% } %>
     </div>
   <% } %>
 
   <% if (ultimaTentativa && ultimaTentativa.status === 'error') { %>
-    <p class="pedido__aviso-erro">
-      Não conseguimos gerar a cobrança Pix agora. Tente novamente em instantes.
+    <div class="aviso aviso--erro" role="alert">
+      <p>
+        Não conseguimos gerar a cobrança Pix agora. Tente novamente em
+        instantes.
+      </p>
+      <% if (ultimaTentativa.refuse_reason) { %>
+        <p class="aviso__detalhe">
+          Detalhe técnico: <code><%= ultimaTentativa.refuse_reason %></code>
+        </p>
+      <% } %>
+    </div>
+  <% } %>
+
+  <% if (pedido.status === 'cancelled') { %>
+    <p class="aviso">
+      Este pedido foi cancelado. Se foi um engano, faça uma nova compra
+      na <a href="/">página da loja</a>.
     </p>
   <% } %>
 
   <% if (podeRetentar) { %>
-    <form action="/pedido/<%= pedido.id %>/retry" method="post">
-      <button type="submit">Tentar novamente</button>
+    <form action="/pedido/<%= pedido.id %>/retry" method="post"
+          data-form-retry>
+      <button class="botao botao--secundario botao--largo" type="submit"
+              data-submit>
+        Tentar novamente
+      </button>
     </form>
   <% } %>
 
@@ -57,12 +103,17 @@
   <% if (simulador && ultimaTentativa && ultimaTentativa.status === 'pending') { %>
     <div class="simulador">
       <p>Simulador de notificações (ambiente de testes):</p>
-      <button type="button" data-simulate="approve">Simular aprovação</button>
-      <button type="button" data-simulate="decline">Simular recusa</button>
-      <button type="button" data-simulate="cancel">Simular cancelamento</button>
+      <div class="simulador__botoes">
+        <button class="botao botao--secundario" type="button"
+                data-simulate="approve">Simular aprovação</button>
+        <button class="botao botao--secundario" type="button"
+                data-simulate="decline">Simular recusa</button>
+        <button class="botao botao--secundario" type="button"
+                data-simulate="cancel">Simular cancelamento</button>
+      </div>
     </div>
   <% } %>
 
-  <p><a href="/">Voltar para a loja</a></p>
+  <p class="pedido__voltar"><a href="/">Voltar para a loja</a></p>
 </section>
 <script src="/js/pedido.js" defer></script>

@@ -1,0 +1,44 @@
+<section class="meus-pedidos">
+  <h1>Meus pedidos</h1>
+  <p class="meus-pedidos__intro">
+    Consulte os pedidos feitos com o seu e-mail. Não é preciso senha:
+    informe o e-mail usado na compra e nós listamos os seus pedidos.
+  </p>
+
+  <form class="consulta-pedidos" action="/meus-pedidos" method="get">
+    <label class="campo">
+      <span>E-mail usado na compra</span>
+      <input type="email" name="email" required autocomplete="email"
+             placeholder="voce@exemplo.com" value="<%= email %>">
+    </label>
+    <button class="botao botao--primario botao--largo" type="submit">
+      Buscar pedidos
+    </button>
+  </form>
+
+  <% if (consultado) { %>
+    <% if (pedidos.length === 0) { %>
+      <p class="meus-pedidos__vazio">
+        Nenhum pedido encontrado para <strong><%= email %></strong>.
+        Confira o e-mail digitado ou
+        <a href="/">faça sua primeira compra</a>.
+      </p>
+    <% } else { %>
+      <ul class="lista-pedidos">
+        <% for (const pedido of pedidos) { %>
+          <li class="lista-pedidos__item">
+            <a class="lista-pedidos__link" href="/pedido/<%= pedido.id %>">
+              <span class="lista-pedidos__titulo"><%= pedido.titulo %></span>
+              <span class="lista-pedidos__meta">
+                <%= pedido.dataFormatada %> · <%= pedido.precoFormatado %>
+              </span>
+              <span class="status status--<%= pedido.status %>">
+                <%= pedido.statusLabel %>
+              </span>
+            </a>
+          </li>
+        <% } %>
+      </ul>
+    <% } %>
+  <% } %>
+</section>

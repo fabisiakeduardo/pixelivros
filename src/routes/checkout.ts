@@ -15,6 +15,7 @@ import {
   retryPayment,
   type Produto,
 } from '../orders/service.js';
+import { orderStatusLabel } from '../orders/statusMap.js';
 import { renderEbookPdf } from '../pdf/ebook.js';
 
 export const checkoutRouter = Router();
@@ -27,14 +28,6 @@ function paramId(req: Request): string {
   const id = req.params.id;
   return typeof id === 'string' ? id : '';
 }
-
-const STATUS_LABEL: Record<string, string> = {
-  pending_payment: 'Aguardando pagamento',
-  approved: 'Pagamento aprovado',
-  declined: 'Pagamento recusado',
-  failed: 'Pagamento falhou',
-  cancelled: 'Pedido cancelado',
-};
 
 async function produtoAtual(): Promise<Produto> {
   const { rows } = await query<Produto>(
@@ -160,7 +153,7 @@ checkoutRouter.get('/pedido/:id', async (req, res, next) => {
       produto: product,
       ultimaTentativa: latestAttempt,
       precoFormatado: formatBRL(order.amount_cents),
-      statusLabel: STATUS_LABEL[order.status] ?? order.status,
+      statusLabel: orderStatusLabel(order.status),
       pixCode,
       podeRetentar,
       // Botões do simulador de notificações (Task 8) — só em dev/staging.

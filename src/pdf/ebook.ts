@@ -111,7 +111,10 @@ export function renderEbookPdf({
   }
 
   // --- Rodapé de licenciamento em todas as páginas ---
-  const rodape = `Licenciado para ${buyerName} — pedido ${orderId}`;
+  // Quebras de linha vindas do nome do comprador quebrariam o layout do
+  // rodapé (text() com lineBreak: false escreveria fora da margem).
+  const nomeSeguro = buyerName.replace(/[\r\n]+/g, ' ');
+  const rodape = `Licenciado para ${nomeSeguro} — pedido ${orderId}`;
   const { start, count } = doc.bufferedPageRange();
   for (let i = start; i < start + count; i++) {
     doc.switchToPage(i);

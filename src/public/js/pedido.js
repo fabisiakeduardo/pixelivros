@@ -1,5 +1,5 @@
-// Polling do status do pedido: a página recarrega quando o estado muda no
-// servidor (aprovação/recusa chegam pelo webhook — Task 7/8).
+// Interações da página do pedido: polling do status, botão de copiar o
+// código Pix e travas de formulário.
 (function () {
   var root = document.querySelector('[data-pedido]');
   if (!root) return;
@@ -9,7 +9,55 @@
   var attemptStatus = root.getAttribute('data-attempt-status');
   var TERMINAIS = ['approved', 'declined', 'failed', 'cancelled'];
 
-  // Pedido já finalizado: nada a acompanhar.
+  // Botão "copiar" do código Pix: confirma por alguns segundos e volta
+  // ao rótulo original. Fora de contexto seguro (http), navigator.clipboard
+  // não existe — o fallback é selecionar o campo para cópia manual.
+  var botao = document.querySelector('[data-copiar-pix]');
+  var campo = document.querySelector('.pix__code');
+  if (botao && campo) {
+    var rotuloOriginal = botao.textContent;
+    botao.addEventListener('click', function () {
+      function confirmar(rotulo) {
+        botao.textContent = rotulo;
+        botao.classList.add('copiado');
+        setTimeout(function () {
+          botao.textContent = rotuloOriginal;
+          botao.classList.remove('copiado');
+        }, 2000);
+      }
+      campo.select();
+      var copiar = navigator.clipboard
+        ? navigator.clipboard.writeText(campo.value)
+        : Promise.reject();
+      copiar
+        .then(function () {
+          confirmar('Copiado!');
+        })
+        .catch(function () {
+          confirmar(
+            document.execCommand('copy')
+              ? 'Copiado!'
+              : 'Selecione o código e copie',
+          );
+        });
+    });
+  }
+
+  // Retentativa de cobrança: trava o botão no submit para o comprador
+  // não disparar duas cobranças com duplo clique.
+  var formRetry = document.querySelector('[data-form-retry]');
+  if (formRetry) {
+    formRetry.addEventListener('submit', function () {
+      var botaoRetry = formRetry.querySelector('[data-submit]');
+      if (botaoRetry) {
+        botaoRetry.disabled = true;
+        botaoRetry.textContent = 'Gerando nova cobrança…';
+      }
+    });
+  }
+
+  // Pedido já finalizado: nada a acompanhar — o polling só roda enquanto
+  // a página pode mudar de estado.
   if (TERMINAIS.indexOf(status) !== -1) return;
 
   async function verificar() {
@@ -58,26 +106,6 @@
         })
         .catch(function () {
           botaoSim.disabled = false;
-        });
-    });
-  }
-
-  // Botão "copiar" do código Pix.
-  var botao = document.querySelector('[data-copiar-pix]');
-  var campo = document.querySelector('.pix__code');
-  if (botao && campo) {
-    botao.addEventListener('click', function () {
-      campo.select();
-      var copiar = navigator.clipboard
-        ? navigator.clipboard.writeText(campo.value)
-        : Promise.reject();
-      copiar
-        .then(function () {
-          botao.textContent = 'Código copiado!';
-        })
-        .catch(function () {
-          document.execCommand('copy');
-          botao.textContent = 'Código copiado!';
         });
     });
   }
