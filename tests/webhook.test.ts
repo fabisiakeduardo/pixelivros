@@ -274,6 +274,35 @@ test('declined depois de approved → success mas pedido segue approved (stale)'
   assert.equal(attemptStatus, 'approved');
 });
 
+test('evento atrasado de tentativa antiga não rebaixa pedido com retry em andamento', async () => {
+  const { orderId, paymentId } = await criaPedido();
+  const recusado = corpoEvento(paymentId, 'declined');
+  await postWebhook(recusado, cabecalhoAssinatura(recusado));
+
+  // Retry cria a tentativa 2 e volta o pedido para aguardando pagamento.
+  const retry = await fetch(`${baseUrl}/pedido/${orderId}/retry`, {
+    method: 'POST',
+    redirect: 'manual',
+    headers: { origin: baseUrl },
+  });
+  assert.equal(retry.status, 303);
+  assert.equal((await statusDe(orderId)).orderStatus, 'pending_payment');
+
+  // Chega atrasado um "failed" da tentativa 1: a tentativa registra o
+  // desfecho, mas o pedido acompanha a tentativa mais recente.
+  const falhou = corpoEvento(paymentId, 'failed');
+  const res = await postWebhook(falhou, cabecalhoAssinatura(falhou));
+
+  assert.equal(res.status, 200);
+  const { rows } = await query<{ status: string }>(
+    `SELECT status FROM payment_attempts
+      WHERE order_id = $1 ORDER BY attempt_no LIMIT 1`,
+    [orderId],
+  );
+  assert.equal(rows[0].status, 'failed');
+  assert.equal((await statusDe(orderId)).orderStatus, 'pending_payment');
+});
+
 test('payment_id desconhecido → success (órfão) e evento registrado', async () => {
   const paymentId = `payments_${'f'.repeat(16)}`;
   const raw = corpoEvento(paymentId, 'approved');
