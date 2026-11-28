@@ -54,9 +54,7 @@ function corpoEvento(
 }
 
 function cabecalhoAssinatura(rawBody: string, t?: number): string {
-  const ts = t ?? Math.floor(Date.now() / 1000);
-  const v1 = signPayload(Buffer.from(rawBody, 'utf8'), config.webhookSecret);
-  return `t=${ts},v1=${v1}`;
+  return signPayload(rawBody, config.webhookSecret, t);
 }
 
 async function postWebhook(
@@ -153,7 +151,11 @@ test('parseSignatureHeader extrai t e v1; rejeita formatos inválidos', () => {
 test('verifySignature aceita assinatura correta e rejeita adulterações', () => {
   const raw = Buffer.from('{"a":1}', 'utf8');
   const t = Math.floor(Date.now() / 1000);
-  const v1 = signPayload(raw, config.webhookSecret);
+  const parsed = parseSignatureHeader(
+    signPayload(raw, config.webhookSecret, t),
+  );
+  assert.ok(parsed);
+  const { v1 } = parsed;
 
   assert.equal(verifySignature(raw, { t, v1 }, config.webhookSecret), true);
   // Corpo adulterado depois de assinado.
@@ -170,6 +172,16 @@ test('verifySignature aceita assinatura correta e rejeita adulterações', () =>
   );
   assert.equal(
     verifySignature(raw, { t: t + 301, v1 }, config.webhookSecret),
+    false,
+  );
+  // t adulterado dentro da janela: como v1 = HMAC(t.corpo), reescrever o
+  // timestamp invalida a assinatura — a janela de replay não é contornável.
+  assert.equal(
+    verifySignature(raw, { t: t + 5, v1 }, config.webhookSecret),
+    false,
+  );
+  assert.equal(
+    verifySignature(raw, { t: t - 5, v1 }, config.webhookSecret),
     false,
   );
   // Header malformado não passa.
@@ -226,6 +238,23 @@ test('t fora da janela de tolerância → 401', async () => {
   const tVelho = Math.floor(Date.now() / 1000) - 600;
 
   const res = await postWebhook(raw, cabecalhoAssinatura(raw, tVelho));
+
+  assert.equal(res.status, 401);
+  assert.equal(await contaEventos(`${paymentId}:approved`), 0);
+});
+
+test('t adulterado dentro da janela com v1 original → 401', async () => {
+  const { paymentId } = await criaPedido();
+  const raw = corpoEvento(paymentId, 'approved');
+  const original = parseSignatureHeader(cabecalhoAssinatura(raw));
+  assert.ok(original);
+
+  // O timestamp faz parte do HMAC: reescrevê-lo invalida o v1 mesmo
+  // ficando dentro da tolerância.
+  const res = await postWebhook(
+    raw,
+    `t=${original.t + 10},v1=${original.v1}`,
+  );
 
   assert.equal(res.status, 401);
   assert.equal(await contaEventos(`${paymentId}:approved`), 0);

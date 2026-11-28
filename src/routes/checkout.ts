@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { Router, type Request, type Response } from 'express';
 
+import { config } from '../config.js';
 import { query } from '../db/pool.js';
 import { formatBRL } from '../lib/money.js';
 import { checkoutSchema } from '../lib/schemas.js';
@@ -161,6 +162,8 @@ checkoutRouter.get('/pedido/:id', async (req, res, next) => {
       statusLabel: STATUS_LABEL[order.status] ?? order.status,
       pixCode,
       podeRetentar,
+      // Botões do simulador de notificações (Task 8) — só em dev/staging.
+      simulador: config.simulatorEnabled,
     });
   } catch (err) {
     next(err);

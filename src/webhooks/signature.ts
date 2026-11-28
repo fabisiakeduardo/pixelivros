@@ -2,8 +2,9 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 // Formato do header de assinatura das nossas notificações de webhook:
 //   X-Webhook-Signature: t=<unix>,v1=<hex>
-// `v1` é o HMAC-SHA256 dos bytes crus do corpo, com WEBHOOK_SECRET; `t`
-// marca quando o evento foi assinado e limita replays antigos.
+// `v1` é o HMAC-SHA256 de `${t}.${corpo cru}` com WEBHOOK_SECRET — o mesmo
+// esquema do Stripe. Como o timestamp entra no MAC, reescrevê-lo invalida a
+// assinatura: a janela de ±300s contra replays antigos não é contornável.
 export interface SignatureHeader {
   t: number;
   v1: string;
@@ -46,17 +47,32 @@ export function parseSignatureHeader(
   return { t, v1 };
 }
 
+// `t.` é prefixado ao corpo dentro do MAC — o timestamp assinado é
+// autenticado junto com o payload.
+function hmacV1(t: number, rawBody: Buffer | string, secret: string): string {
+  return createHmac('sha256', secret)
+    .update(`${t}.`)
+    .update(rawBody)
+    .digest('hex');
+}
+
 /**
- * Hex do HMAC-SHA256 do corpo cru com o segredo. O simulador (Task 8)
- * usa esta função para montar o `v1` do header.
+ * Monta o header `t=<unix>,v1=<hex>` completo para o corpo cru, pronto
+ * para o campo `X-Webhook-Signature`. `t` opcional existe para testes;
+ * emissores reais usam o instante atual. O simulador (Task 8) assina o
+ * evento por aqui antes de POSTar no endpoint de webhook.
  */
-export function signPayload(rawBody: Buffer | string, secret: string): string {
-  return createHmac('sha256', secret).update(rawBody).digest('hex');
+export function signPayload(
+  rawBody: Buffer | string,
+  secret: string,
+  t: number = Math.floor(Date.now() / 1000),
+): string {
+  return `t=${t},v1=${hmacV1(t, rawBody, secret)}`;
 }
 
 /**
  * Verifica a assinatura: timestamp dentro da tolerância (±300s por
- * padrão) e `v1` igual ao HMAC do corpo, em tempo constante. Aceita o
+ * padrão) e `v1` igual ao HMAC de `${t}.${corpo}`, em tempo constante. Aceita o
  * header cru ou já parseado; qualquer falha retorna false.
  */
 export function verifySignature(
@@ -78,7 +94,7 @@ export function verifySignature(
     return false;
   }
 
-  const esperado = Buffer.from(signPayload(rawBody, secret), 'hex');
+  const esperado = Buffer.from(hmacV1(parsed.t, rawBody, secret), 'hex');
   const recebido = Buffer.from(parsed.v1, 'hex');
   if (esperado.length !== recebido.length) {
     return false;

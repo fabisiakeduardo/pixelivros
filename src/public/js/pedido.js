@@ -39,6 +39,29 @@
 
   setTimeout(verificar, 3000);
 
+  // Botões do simulador de notificações (Task 8, só dev): POSTa o outcome
+  // e recarrega — o novo status já foi aplicado pelo webhook no POST.
+  var botoesSim = document.querySelectorAll('[data-simulate]');
+  for (var i = 0; i < botoesSim.length; i++) {
+    botoesSim[i].addEventListener('click', function (evento) {
+      var botaoSim = evento.currentTarget;
+      botaoSim.disabled = true;
+      fetch('/api/pedidos/' + orderId + '/simulate', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          outcome: botaoSim.getAttribute('data-simulate'),
+        }),
+      })
+        .then(function () {
+          window.location.reload();
+        })
+        .catch(function () {
+          botaoSim.disabled = false;
+        });
+    });
+  }
+
   // Botão "copiar" do código Pix.
   var botao = document.querySelector('[data-copiar-pix]');
   var campo = document.querySelector('.pix__code');

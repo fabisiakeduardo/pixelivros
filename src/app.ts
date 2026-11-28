@@ -7,6 +7,7 @@ import { errorHandler, notFoundHandler } from './middleware/errors.js';
 import { securityHeaders } from './middleware/security.js';
 import { checkoutRouter } from './routes/checkout.js';
 import { pagesRouter } from './routes/pages.js';
+import { simulateRouter } from './routes/simulate.js';
 import { webhooksRouter } from './routes/webhooks.js';
 
 // `src/` em dev (tsx) e `dist/` no build: views/ e public/ ficam ao lado
@@ -35,6 +36,7 @@ export function createApp(): Express {
 
   app.use(pagesRouter);
   app.use(checkoutRouter);
+  app.use(simulateRouter);
   app.use(webhooksRouter);
 
   app.use(notFoundHandler);

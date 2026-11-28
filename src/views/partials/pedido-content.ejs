@@ -44,6 +44,16 @@
     </form>
   <% } %>
 
+  <%# Simulador de notificações (Task 8): só renderiza com SIMULATOR_ENABLED e só faz sentido com cobrança pendente — o POST vai para /api/pedidos/:id/simulate e o desfecho chega pelo webhook real. %>
+  <% if (simulador && ultimaTentativa && ultimaTentativa.status === 'pending') { %>
+    <div class="simulador">
+      <p>Simulador de notificações (ambiente de testes):</p>
+      <button type="button" data-simulate="approve">Simular aprovação</button>
+      <button type="button" data-simulate="decline">Simular recusa</button>
+      <button type="button" data-simulate="cancel">Simular cancelamento</button>
+    </div>
+  <% } %>
+
   <p><a href="/">Voltar para a loja</a></p>
 </section>
 <script src="/js/pedido.js" defer></script>

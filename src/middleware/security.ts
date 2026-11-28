@@ -59,6 +59,19 @@ export const webhookRateLimit = rateLimit({
   },
 });
 
+// Limite do endpoint do simulador (Task 8): acionar uma ação no gateway é
+// operação manual de dev — cliques repetidos são raros. 30/min é folgado
+// e contém abuso caso o simulador fique habilitado fora de dev.
+export const simulatorRateLimit = rateLimit({
+  windowMs: 60_000,
+  limit: 30,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  handler: (_req, res) => {
+    res.status(429).json({ error: 'muitas_requisicoes' });
+  },
+});
+
 // Limite básico para POSTs de formulário, contra abuso/força bruta.
 export const formRateLimit = rateLimit({
   windowMs: 60_000,
