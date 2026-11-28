@@ -181,8 +181,8 @@ main.container {
 /* ---------- Rodapé ---------- */
 
 .rodape {
-  border-top: 1px solid var(--cor-borda);
-  color: var(--cor-texto-suave);
+  background: #0f172a;
+  color: #94a3b8;
   font-size: 0.84rem;
   padding: 1.4rem 0;
   text-align: center;
@@ -229,10 +229,12 @@ main.container {
 .botao--primario:hover {
   background: var(--cor-pix-hover);
   color: var(--cor-pix-texto);
-  box-shadow: 0 3px 10px rgb(15 23 42 / 18%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgb(15 23 42 / 20%);
 }
 
 .botao--primario:active {
+  transform: scale(0.98);
   box-shadow: 0 1px 2px rgb(15 23 42 / 14%);
 }
 
@@ -286,11 +288,12 @@ main.container {
   max-width: 15rem;
   aspect-ratio: 10 / 14;
   position: relative;
-  transition: transform 0.2s ease;
+  transform: rotate(-4deg);
+  transition: transform 0.25s ease;
 }
 
 .capa:hover {
-  transform: translateY(-4px);
+  transform: rotate(-2deg) translateY(-6px);
 }
 
 .capa__frente {
@@ -371,6 +374,7 @@ main.container {
 .capa--mini {
   max-width: 4.5rem;
   flex: none;
+  transform: none;
 }
 
 .capa--mini:hover {
@@ -410,29 +414,65 @@ main.container {
 
 /* ---------- Hero (página do produto) ---------- */
 
+/* Painel escuro de produto: malha de pontos + brilho verde-Pix atrás
+   da capa, tudo em gradientes CSS — sem imagens externas. */
+.hero {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: #0f172a;
+  background-image:
+    radial-gradient(ellipse 55% 85% at 18% 55%, rgb(50 188 173 / 20%), transparent 65%),
+    radial-gradient(circle, rgb(255 255 255 / 6%) 1px, transparent 1.6px),
+    linear-gradient(155deg, #182338 0%, #0f172a 55%, #0b1120 100%);
+  background-size:
+    auto,
+    24px 24px,
+    auto;
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 20%),
+    0 18px 44px rgb(15 23 42 / 30%);
+}
+
 .hero__grade {
   display: grid;
   grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
   gap: 3.25rem;
   align-items: center;
-  padding: 1rem 0 2.5rem;
+  padding: 3.25rem 3.5rem;
+}
+
+/* Entrada escalonada: cada bloco sobe com um pequeno atraso. */
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .hero__capa {
   display: flex;
   justify-content: center;
+  animation: subir 0.55s 0.05s cubic-bezier(0.22, 0.8, 0.3, 1) backwards;
 }
 
 .hero__titulo {
   margin: 0 0 0.9rem;
   font-size: clamp(2rem, 4.2vw, 2.85rem);
+  color: #f8fafc;
+  animation: subir 0.55s 0.14s cubic-bezier(0.22, 0.8, 0.3, 1) backwards;
 }
 
 .hero__descricao {
-  color: var(--cor-texto-suave);
+  color: #94a3b8;
   font-size: 1.03rem;
   margin: 0 0 1.6rem;
   max-width: 34rem;
+  animation: subir 0.55s 0.22s cubic-bezier(0.22, 0.8, 0.3, 1) backwards;
 }
 
 .hero__compra {
@@ -441,13 +481,14 @@ main.container {
   align-items: center;
   gap: 0.9rem 1.4rem;
   margin-bottom: 1.8rem;
+  animation: subir 0.55s 0.3s cubic-bezier(0.22, 0.8, 0.3, 1) backwards;
 }
 
 .hero__preco {
   margin: 0;
   font-size: 1.9rem;
   font-weight: 800;
-  color: var(--cor-tinta);
+  color: #f8fafc;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
@@ -465,7 +506,8 @@ main.container {
   gap: 0.6rem 1.6rem;
   margin: 0;
   padding: 1.1rem 0 0;
-  border-top: 1px solid var(--cor-borda);
+  border-top: 1px solid rgb(255 255 255 / 12%);
+  animation: subir 0.55s 0.38s cubic-bezier(0.22, 0.8, 0.3, 1) backwards;
 }
 
 .confianca__item {
@@ -474,18 +516,19 @@ main.container {
   gap: 0.5rem;
   font-size: 0.86rem;
   font-weight: 600;
-  color: var(--cor-texto-suave);
+  color: #a8b3c4;
 }
 
 .confianca__item svg {
-  color: var(--cor-link);
+  color: var(--cor-pix);
   flex: none;
 }
 
 /* ---------- Seção "o que você vai aprender" ---------- */
 
 .conteudo {
-  max-width: 42rem;
+  max-width: 52rem;
+  margin-top: 2.4rem;
   border-top: 1px solid var(--cor-borda);
   padding-top: 2.1rem;
 }
@@ -500,7 +543,14 @@ main.container {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.8rem;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem 2.25rem;
+}
+
+@media (max-width: 640px) {
+  .aprendizado {
+    grid-template-columns: 1fr;
+  }
 }
 
 .aprendizado__item {
@@ -532,8 +582,8 @@ main.container {
 @media (max-width: 800px) {
   .hero__grade {
     grid-template-columns: 1fr;
-    gap: 2.1rem;
-    padding-top: 0.25rem;
+    gap: 2.25rem;
+    padding: 2.25rem 1.5rem 2.5rem;
   }
 
   .hero__capa .capa {
@@ -779,6 +829,17 @@ main.container {
   border-radius: var(--raio);
   box-shadow: var(--sombra);
   padding: 1.8rem;
+  animation: subir 0.3s ease-out backwards;
+}
+
+/* Fade curto aplicado pelo polling antes do reload — a troca de status
+   parece contínua em vez de um recarregamento seco. */
+.pedido.saindo {
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.26s ease-in,
+    transform 0.26s ease-in;
 }
 
 .pedido h1 {
@@ -893,7 +954,7 @@ main.container {
 .pedido__status .status {
   font-size: 0.9rem;
   padding: 0.4rem 0.95rem;
-  animation: selo-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  animation: selo-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
 }
 
 @keyframes selo-in {
@@ -929,6 +990,32 @@ main.container {
 
 .pix .campo {
   margin-bottom: 0.9rem;
+}
+
+.pix__qr {
+  margin: 0 0 1.1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.pix__qr img {
+  display: block;
+  width: 192px;
+  height: 192px;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid var(--cor-borda);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 9%);
+}
+
+.pix__qr-legenda {
+  font-size: 0.74rem;
+  color: var(--cor-texto-suave);
+  text-align: center;
+  max-width: 20rem;
 }
 
 .pix__code {
@@ -1232,12 +1319,14 @@ main.container {
   color: inherit;
   transition:
     border-color 0.15s ease,
-    box-shadow 0.15s ease;
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
 }
 
 .lista-pedidos__link:hover {
   border-color: var(--cor-borda-forte);
   box-shadow: var(--sombra);
+  transform: translateY(-1px);
 }
 
 .lista-pedidos__titulo {
@@ -1293,6 +1382,7 @@ main.container {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }

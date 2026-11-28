@@ -1,2 +1,2 @@
-<% const conteudo = include('partials/pedido-content', { pedido, produto, ultimaTentativa, tentativas, precoFormatado, statusLabel, pixCode, podeRetentar, simulador }); %>
+<% const conteudo = include('partials/pedido-content', { pedido, produto, ultimaTentativa, tentativas, precoFormatado, statusLabel, pixCode, qrDataUrl, podeRetentar, simulador }); %>
 <%- include('layout', { titulo: `Pedido ${pedido.id}`, body: conteudo }) %>

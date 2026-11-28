@@ -5,6 +5,7 @@ import { Router, type Request, type Response } from 'express';
 import { config } from '../config.js';
 import { query } from '../db/pool.js';
 import { formatBRL } from '../lib/money.js';
+import { pixQrDataUrl } from '../lib/qrcode.js';
 import { checkoutSchema } from '../lib/schemas.js';
 import { formRateLimit, originCheck } from '../middleware/security.js';
 import {
@@ -181,6 +182,8 @@ checkoutRouter.get('/pedido/:id', async (req, res, next) => {
       latestAttempt?.status === 'pending'
         ? latestAttempt.pix_code
         : null;
+    // QR desenhado a partir da mesma string do campo copia-e-cola.
+    const qrDataUrl = pixCode ? await pixQrDataUrl(pixCode) : null;
 
     // Linha do tempo com todas as tentativas de cobrança, da mais
     // recente para a mais antiga — mostra o ciclo de vida do pagamento.
@@ -200,6 +203,7 @@ checkoutRouter.get('/pedido/:id', async (req, res, next) => {
       precoFormatado: formatBRL(order.amount_cents),
       statusLabel: orderStatusLabel(order.status),
       pixCode,
+      qrDataUrl,
       podeRetentar,
       // Botões do simulador de notificações — só em dev/staging.
       simulador: config.simulatorEnabled,

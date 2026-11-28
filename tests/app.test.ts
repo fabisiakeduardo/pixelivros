@@ -203,6 +203,16 @@ test('página do pedido pendente mostra pix copiável e ativa polling', async ()
   assert.match(html, /src="\/js\/pedido\.js"/);
 });
 
+test('página do pedido pendente renderiza o QR code do pix_code', async () => {
+  const orderId = await criaPedido('qr@exemplo.com');
+
+  const res = await fetch(`${baseUrl}/pedido/${orderId}`);
+  const html = await res.text();
+
+  assert.equal(res.status, 200);
+  assert.match(html, /data:image\/png;base64/);
+});
+
 test('pedido recusado mostra motivo e formulário de retentativa', async () => {
   const orderId = await criaPedido('recusado@exemplo.com');
   await query("UPDATE orders SET status = 'declined' WHERE id = $1", [

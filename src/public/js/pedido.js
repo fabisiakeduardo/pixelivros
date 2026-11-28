@@ -60,6 +60,15 @@
   // a página pode mudar de estado.
   if (TERMINAIS.indexOf(status) !== -1) return;
 
+  // Sai com um fade curto antes de recarregar — a troca de status parece
+  // contínua em vez de um recarregamento seco.
+  function recarregarSuave() {
+    root.classList.add('saindo');
+    setTimeout(function () {
+      window.location.reload();
+    }, 260);
+  }
+
   async function verificar() {
     try {
       var res = await fetch('/api/pedidos/' + orderId + '/status', {
@@ -73,7 +82,7 @@
           dados.status !== status ||
           dados.attemptStatus !== attemptStatus
         ) {
-          window.location.reload();
+          recarregarSuave();
           return;
         }
       }
@@ -102,7 +111,7 @@
         }),
       })
         .then(function () {
-          window.location.reload();
+          recarregarSuave();
         })
         .catch(function () {
           botaoSim.disabled = false;
