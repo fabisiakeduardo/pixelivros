@@ -46,6 +46,19 @@ export function originCheck(
   });
 }
 
+// Limite do endpoint de webhook: o emissor legítimo envia poucos
+// eventos por pagamento; 60/min é folgado e barateia abuso. Resposta em
+// JSON (rota de API, não formulário) e sem originCheck.
+export const webhookRateLimit = rateLimit({
+  windowMs: 60_000,
+  limit: 60,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  handler: (_req, res) => {
+    res.status(429).json({ error: 'muitas_requisicoes' });
+  },
+});
+
 // Limite básico para POSTs de formulário, contra abuso/força bruta.
 export const formRateLimit = rateLimit({
   windowMs: 60_000,

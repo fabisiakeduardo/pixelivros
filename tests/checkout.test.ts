@@ -10,7 +10,7 @@ import { after, before, test } from 'node:test';
 import { createApp } from '../src/app.js';
 import { runMigrations } from '../src/db/migrate.js';
 import { closePool, query } from '../src/db/pool.js';
-import { gateway } from '../src/gateway/index.js';
+import { gateway, GatewayError } from '../src/gateway/index.js';
 import type { CreatePaymentInput } from '../src/gateway/types.js';
 
 let server: Server;
@@ -44,6 +44,7 @@ interface AttemptRow {
   gateway_payment_id: string | null;
   status: string;
   pix_code: string | null;
+  refuse_reason: string | null;
 }
 
 function formBody(overrides: Record<string, string> = {}): string {
@@ -245,4 +246,64 @@ test('POST /pedido/:id/retry cria nova attempt_no=2 e volta 303', async () => {
     tentativas[1].gateway_payment_id,
     tentativas[0].gateway_payment_id,
   );
+});
+
+test('falha do gateway → attempt error com refuse_reason e pedido segue pending_payment', async () => {
+  const original = gateway.createPayment;
+  gateway.createPayment = () =>
+    Promise.reject(
+      new GatewayError('sandbox_unavailable', 'gateway indisponível', 503),
+    );
+
+  try {
+    const res = await postCheckout(formBody());
+    assert.equal(res.status, 303);
+    const orderId = orderIdDaLocation(res);
+
+    const pedido = await buscaPedido(orderId);
+    assert.equal(pedido.status, 'pending_payment');
+
+    const tentativas = await buscaTentativas(orderId);
+    assert.equal(tentativas.length, 1);
+    assert.equal(tentativas[0].status, 'error');
+    assert.equal(tentativas[0].refuse_reason, 'sandbox_unavailable');
+    assert.equal(tentativas[0].gateway_payment_id, null);
+    assert.equal(tentativas[0].pix_code, null);
+  } finally {
+    gateway.createPayment = original;
+  }
+});
+
+test('retry em pedido já aprovado → 409 e nenhuma nova tentativa', async () => {
+  const res = await postCheckout(formBody());
+  assert.equal(res.status, 303);
+  const orderId = orderIdDaLocation(res);
+
+  // Webhook de aprovação chegou antes do retry (simulado direto no banco).
+  await query("UPDATE orders SET status = 'approved' WHERE id = $1", [
+    orderId,
+  ]);
+
+  const original = gateway.createPayment;
+  let chamadas = 0;
+  gateway.createPayment = (input: CreatePaymentInput) => {
+    chamadas += 1;
+    return original.call(gateway, input);
+  };
+
+  try {
+    const retry = await fetch(`${baseUrl}/pedido/${orderId}/retry`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: { origin: baseUrl },
+    });
+
+    assert.equal(retry.status, 409);
+    assert.equal(chamadas, 0);
+
+    const tentativas = await buscaTentativas(orderId);
+    assert.equal(tentativas.length, 1);
+  } finally {
+    gateway.createPayment = original;
+  }
 });

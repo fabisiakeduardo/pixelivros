@@ -141,45 +141,6 @@ async function findProdutoById(productId: string): Promise<Produto> {
   return produto;
 }
 
-async function proximoAttemptNo(orderId: string): Promise<number> {
-  const { rows } = await query<{ proximo: number }>(
-    `SELECT COALESCE(MAX(attempt_no), 0) + 1 AS proximo
-       FROM payment_attempts
-      WHERE order_id = $1`,
-    [orderId],
-  );
-  return rows[0].proximo;
-}
-
-async function insertTentativa(
-  orderId: string,
-  attemptNo: number,
-  gatewayPaymentId: string | null,
-  status: AttemptStatus,
-  pixCode: string | null,
-  refuseReason: string | null,
-  rawResponse: unknown,
-): Promise<PaymentAttempt> {
-  const { rows } = await query<PaymentAttempt>(
-    `INSERT INTO payment_attempts
-       (id, order_id, attempt_no, gateway_payment_id, status, pix_code,
-        refuse_reason, raw_response)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-     RETURNING *`,
-    [
-      randomUUID(),
-      orderId,
-      attemptNo,
-      gatewayPaymentId,
-      status,
-      pixCode,
-      refuseReason,
-      rawResponse === undefined ? null : JSON.stringify(rawResponse),
-    ],
-  );
-  return rows[0];
-}
-
 // Guarda otimista: nunca rebaixa um pedido já aprovado ou cancelado —
 // um evento atrasado do gateway pode chegar a qualquer momento.
 async function atualizarStatusPedido(
@@ -195,6 +156,42 @@ async function atualizarStatusPedido(
   );
 }
 
+// Reserva a próxima tentativa dentro de uma transação com lock na linha
+// do pedido: o check de status e a alocação do attempt_no são atômicos.
+// Sem isso, um webhook de aprovação (ou um retry concorrente) poderia
+// passar entre a leitura do status e a gravação da tentativa — a
+// reserva via INSERT já fixa o attempt_no sob UNIQUE(order_id,
+// attempt_no). O FOR UPDATE também faz o UPDATE do webhook esperar o
+// commit, estreitando a janela até a chamada ao gateway.
+async function reservarTentativa(orderId: string): Promise<PaymentAttempt> {
+  return withTx(async (client) => {
+    const { rows } = await client.query<Order>(
+      'SELECT * FROM orders WHERE id = $1 FOR UPDATE',
+      [orderId],
+    );
+    const pedido = rows[0];
+    if (!pedido) {
+      throw new PedidoNaoEncontradoError(orderId);
+    }
+    if (pedido.status === 'approved' || pedido.status === 'cancelled') {
+      throw new PedidoTerminalError(orderId, pedido.status);
+    }
+    const { rows: num } = await client.query<{ proximo: number }>(
+      `SELECT COALESCE(MAX(attempt_no), 0) + 1 AS proximo
+         FROM payment_attempts
+        WHERE order_id = $1`,
+      [orderId],
+    );
+    const { rows: tentativa } = await client.query<PaymentAttempt>(
+      `INSERT INTO payment_attempts (id, order_id, attempt_no, status)
+       VALUES ($1, $2, $3, 'pending')
+       RETURNING *`,
+      [randomUUID(), orderId, num[0].proximo],
+    );
+    return tentativa[0];
+  });
+}
+
 /**
  * Cria a cobrança no gateway e grava a tentativa. A chamada ao gateway fica
  * fora de transação de banco (rede + lock não combinam). Falha → attempt
@@ -205,7 +202,7 @@ async function cobrar(
   produto: Produto,
   cpfDigits: string,
 ): Promise<PaymentAttempt> {
-  const attemptNo = await proximoAttemptNo(pedido.id);
+  const reservada = await reservarTentativa(pedido.id);
   try {
     const payment = await gateway.createPayment({
       amountReais: toGatewayAmount(pedido.amount_cents),
@@ -214,36 +211,44 @@ async function cobrar(
       description: `${produto.title} — pedido ${pedido.id}`,
       metadata: { orderId: pedido.id, customerCpf: cpfDigits },
     });
-    const attempt = await insertTentativa(
-      pedido.id,
-      attemptNo,
-      payment.id,
-      mapAttemptStatus(payment.status),
-      payment.pixCode ?? null,
-      null,
-      payment.raw,
+    const { rows } = await query<PaymentAttempt>(
+      `UPDATE payment_attempts
+          SET gateway_payment_id = $2, status = $3, pix_code = $4,
+              raw_response = $5, updated_at = now()
+        WHERE id = $1
+        RETURNING *`,
+      [
+        reservada.id,
+        payment.id,
+        mapAttemptStatus(payment.status),
+        payment.pixCode ?? null,
+        JSON.stringify(payment.raw),
+      ],
     );
     await atualizarStatusPedido(pedido.id, mapOrderStatus(payment.status));
-    return attempt;
+    return rows[0];
   } catch (err) {
     const code = err instanceof GatewayError ? err.code : 'unexpected_error';
-    const attempt = await insertTentativa(
-      pedido.id,
-      attemptNo,
-      null,
-      'error',
-      null,
-      code,
-      {
-        error: code,
-        ...(err instanceof GatewayError && err.httpStatus !== undefined
-          ? { httpStatus: err.httpStatus }
-          : {}),
-        message: err instanceof Error ? err.message : String(err),
-      },
+    const { rows } = await query<PaymentAttempt>(
+      `UPDATE payment_attempts
+          SET status = 'error', refuse_reason = $2, raw_response = $3,
+              updated_at = now()
+        WHERE id = $1
+        RETURNING *`,
+      [
+        reservada.id,
+        code,
+        JSON.stringify({
+          error: code,
+          ...(err instanceof GatewayError && err.httpStatus !== undefined
+            ? { httpStatus: err.httpStatus }
+            : {}),
+          message: err instanceof Error ? err.message : String(err),
+        }),
+      ],
     );
     await atualizarStatusPedido(pedido.id, 'pending_payment');
-    return attempt;
+    return rows[0];
   }
 }
 

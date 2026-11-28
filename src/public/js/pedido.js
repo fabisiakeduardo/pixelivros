@@ -17,11 +17,17 @@
       var res = await fetch('/api/pedidos/' + orderId + '/status', {
         headers: { accept: 'application/json' },
       });
-      if (!res.ok) return;
-      var dados = await res.json();
-      if (dados.status !== status || dados.attemptStatus !== attemptStatus) {
-        window.location.reload();
-        return;
+      // Resposta não-2xx é transitória (deploy, 5xx pontual): ignora e
+      // segue para o reagendamento — não pode matar o polling.
+      if (res.ok) {
+        var dados = await res.json();
+        if (
+          dados.status !== status ||
+          dados.attemptStatus !== attemptStatus
+        ) {
+          window.location.reload();
+          return;
+        }
       }
     } catch {
       // Falha de rede momentânea: tenta de novo no próximo ciclo.
