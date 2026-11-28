@@ -25,11 +25,22 @@ services:
     environment:
       # Dentro da rede do compose o Postgres é alcançado pelo host "db"
       DATABASE_URL: postgres://pixelivros:pixelivros@db:5432/pixelivros
+      # Defaults para `docker compose up` funcionar sem .env; valores do
+      # .env/ambiente têm precedência na interpolação.
+      GATEWAY_MODE: ${GATEWAY_MODE:-mock}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-segredo-local-do-compose}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:3000}
     ports:
       - "3000:3000"
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:3000/healthz || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 15s
 
 volumes:
   db_data:

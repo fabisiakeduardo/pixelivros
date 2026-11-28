@@ -5,4 +5,3 @@ dist
 *.log
 .dockerignore
 docker-compose.yml
-.superpowers
