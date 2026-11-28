@@ -2,6 +2,7 @@ import express, { Router, type Request } from 'express';
 
 import { config } from '../config.js';
 import type { PaymentAction } from '../gateway/index.js';
+import { paramId, UUID_RE } from '../lib/params.js';
 import { simulatorRateLimit } from '../middleware/security.js';
 import { PedidoNaoEncontradoError } from '../orders/service.js';
 import {
@@ -12,14 +13,6 @@ import {
 export const simulateRouter = Router();
 
 const OUTCOMES = new Set<string>(['approve', 'decline', 'cancel']);
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-function paramId(req: Request): string {
-  const id = req.params.id;
-  return typeof id === 'string' ? id : '';
-}
 
 // Dispara a simulação do desfecho da cobrança pendente. Só existe
 // com SIMULATOR_ENABLED=true; desabilitada, responde 404 como qualquer
