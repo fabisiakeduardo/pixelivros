@@ -1,0 +1,223 @@
+:root {
+  --cor-fundo: #f4f6f8;
+  --cor-superficie: #ffffff;
+  --cor-texto: #1f2933;
+  --cor-texto-suave: #5f6b7a;
+  --cor-primaria: #0b6e4f;
+  --cor-primaria-hover: #095c42;
+  --cor-borda: #dde3ea;
+  --raio: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.container {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+main.container {
+  flex: 1;
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+}
+
+/* Topo */
+
+.topo {
+  background: var(--cor-superficie);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.topo__conteudo {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding-top: 0.9rem;
+  padding-bottom: 0.9rem;
+}
+
+.logo {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--cor-primaria);
+  text-decoration: none;
+}
+
+.topo__tagline {
+  color: var(--cor-texto-suave);
+  font-size: 0.9rem;
+}
+
+/* Rodapé */
+
+.rodape {
+  border-top: 1px solid var(--cor-borda);
+  color: var(--cor-texto-suave);
+  font-size: 0.85rem;
+  padding: 1rem 0;
+  text-align: center;
+}
+
+/* Página do produto */
+
+.produto {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (max-width: 720px) {
+  .produto {
+    grid-template-columns: 1fr;
+  }
+}
+
+.produto__info h1 {
+  margin: 0.4rem 0 0.75rem;
+  font-size: 1.9rem;
+  line-height: 1.2;
+}
+
+.produto__selo {
+  display: inline-block;
+  background: var(--cor-primaria);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+}
+
+.produto__descricao {
+  color: var(--cor-texto-suave);
+  margin: 0 0 1.25rem;
+}
+
+.produto__preco {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* Formulário de checkout */
+
+.checkout {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: 1.5rem;
+}
+
+.checkout h2 {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+}
+
+.campo {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.campo span {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.campo input {
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: 6px;
+  font: inherit;
+  color: inherit;
+}
+
+.campo input:focus {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 1px;
+  border-color: var(--cor-primaria);
+}
+
+button[type="submit"] {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--cor-primaria);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button[type="submit"]:hover {
+  background: var(--cor-primaria-hover);
+}
+
+.checkout__aviso {
+  margin: 0.9rem 0 0;
+  font-size: 0.85rem;
+  color: var(--cor-texto-suave);
+  text-align: center;
+}
+
+/* Página de erro */
+
+.erro {
+  text-align: center;
+  padding: 3rem 0;
+}
+
+.erro__status {
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--cor-borda);
+  margin: 0;
+  line-height: 1;
+}
+
+.erro h1 {
+  margin: 0.5rem 0;
+}
+
+.erro__mensagem {
+  color: var(--cor-texto-suave);
+}
+
+.botao-voltar {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 6px;
+  background: var(--cor-primaria);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.botao-voltar:hover {
+  background: var(--cor-primaria-hover);
+}

@@ -11,7 +11,7 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "test": "tsx --test tests/",
+    "test": "tsx --test --test-concurrency=1 tests/",
     "lint": "eslint ."
   },
   "dependencies": {
