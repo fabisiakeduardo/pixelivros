@@ -1,0 +1,36 @@
+<section class="checkout-pagina">
+  <h1>Finalizar compra</h1>
+  <p class="checkout-pagina__resumo">
+    <%= produto.title %> — <strong><%= precoFormatado %></strong>
+  </p>
+
+  <% if (erros.length > 0) { %>
+    <ul class="form-erros" role="alert">
+      <% for (const erro of erros) { %>
+        <li><%= erro %></li>
+      <% } %>
+    </ul>
+  <% } %>
+
+  <form class="checkout" action="/checkout" method="post">
+    <input type="hidden" name="idempotency_key" value="<%= idempotencyKey %>">
+    <label class="campo">
+      <span>Nome completo</span>
+      <input type="text" name="name" required minlength="3" maxlength="120"
+             autocomplete="name" value="<%= valores.name %>">
+    </label>
+    <label class="campo">
+      <span>E-mail</span>
+      <input type="email" name="email" required autocomplete="email"
+             value="<%= valores.email %>">
+    </label>
+    <label class="campo">
+      <span>CPF</span>
+      <input type="text" name="cpf" required inputmode="numeric"
+             placeholder="000.000.000-00" autocomplete="off"
+             value="<%= valores.cpf %>">
+    </label>
+    <button type="submit">Gerar Pix</button>
+    <p class="checkout__aviso">Você receberá o código Pix na próxima tela.</p>
+  </form>
+</section>

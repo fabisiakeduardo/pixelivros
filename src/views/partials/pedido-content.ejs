@@ -1,0 +1,49 @@
+<section
+  class="pedido"
+  data-pedido
+  data-order-id="<%= pedido.id %>"
+  data-status="<%= pedido.status %>"
+  data-attempt-status="<%= ultimaTentativa ? ultimaTentativa.status : '' %>"
+>
+  <h1>Seu pedido</h1>
+  <p class="pedido__resumo">
+    <%= produto.title %> — <strong><%= precoFormatado %></strong>
+  </p>
+  <p class="pedido__id">Pedido <code><%= pedido.id %></code></p>
+
+  <p class="pedido__status">
+    Status:
+    <strong class="status status--<%= pedido.status %>" data-status-label>
+      <%= statusLabel %>
+    </strong>
+  </p>
+
+  <% if (pixCode) { %>
+    <div class="pix">
+      <div class="pix__qr" aria-hidden="true">
+        <span>QR Code indisponível neste ambiente — use o código abaixo.</span>
+      </div>
+      <label class="campo">
+        <span>Pix copia e cola</span>
+        <textarea class="pix__code" readonly rows="3"><%= pixCode %></textarea>
+      </label>
+      <button type="button" data-copiar-pix>Copiar código Pix</button>
+      <p class="pix__aviso">Aguardando a confirmação do pagamento…</p>
+    </div>
+  <% } %>
+
+  <% if (ultimaTentativa && ultimaTentativa.status === 'error') { %>
+    <p class="pedido__aviso-erro">
+      Não conseguimos gerar a cobrança Pix agora. Tente novamente em instantes.
+    </p>
+  <% } %>
+
+  <% if (podeRetentar) { %>
+    <form action="/pedido/<%= pedido.id %>/retry" method="post">
+      <button type="submit">Tentar novamente</button>
+    </form>
+  <% } %>
+
+  <p><a href="/">Voltar para a loja</a></p>
+</section>
+<script src="/js/pedido.js" defer></script>

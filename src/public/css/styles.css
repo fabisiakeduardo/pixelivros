@@ -221,3 +221,146 @@ button[type="submit"]:hover {
 .botao-voltar:hover {
   background: var(--cor-primaria-hover);
 }
+
+/* Botão de compra na página do produto */
+
+.compra {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: 1.5rem;
+}
+
+.compra h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.compra__aviso {
+  color: var(--cor-texto-suave);
+  font-size: 0.9rem;
+  margin: 0 0 1.25rem;
+}
+
+.botao-comprar {
+  display: block;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  background: var(--cor-primaria);
+  color: #fff;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.botao-comprar:hover {
+  background: var(--cor-primaria-hover);
+}
+
+/* Página de checkout */
+
+.checkout-pagina {
+  max-width: 30rem;
+  margin: 0 auto;
+}
+
+.checkout-pagina__resumo {
+  color: var(--cor-texto-suave);
+}
+
+.form-erros {
+  background: #fdecea;
+  border: 1px solid #f5c6c0;
+  border-radius: 6px;
+  color: #a12622;
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem 0.75rem 2rem;
+}
+
+/* Página do pedido */
+
+.pedido {
+  max-width: 34rem;
+  margin: 0 auto;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: 1.5rem;
+}
+
+.pedido__resumo {
+  color: var(--cor-texto-suave);
+  margin: 0;
+}
+
+.pedido__id code {
+  font-size: 0.85rem;
+  color: var(--cor-texto-suave);
+  word-break: break-all;
+}
+
+.status {
+  display: inline-block;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  background: var(--cor-borda);
+}
+
+.status--pending_payment {
+  background: #fff3cd;
+  color: #7a5d00;
+}
+
+.status--approved {
+  background: #d4edda;
+  color: #1d5b31;
+}
+
+.status--declined,
+.status--failed,
+.status--cancelled {
+  background: #f8d7da;
+  color: #842029;
+}
+
+.pix {
+  margin: 1.25rem 0;
+}
+
+.pix__qr {
+  border: 2px dashed var(--cor-borda);
+  border-radius: 6px;
+  color: var(--cor-texto-suave);
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 1.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.pix__code {
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: inherit;
+  resize: none;
+  word-break: break-all;
+}
+
+.pix__aviso {
+  color: var(--cor-texto-suave);
+  font-size: 0.85rem;
+  margin: 0.75rem 0 0;
+}
+
+.pedido__aviso-erro {
+  background: #fdecea;
+  border: 1px solid #f5c6c0;
+  border-radius: 6px;
+  color: #a12622;
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+}

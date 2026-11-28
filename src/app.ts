@@ -5,6 +5,7 @@ import express, { type Express } from 'express';
 
 import { errorHandler, notFoundHandler } from './middleware/errors.js';
 import { securityHeaders } from './middleware/security.js';
+import { checkoutRouter } from './routes/checkout.js';
 import { pagesRouter } from './routes/pages.js';
 
 // `src/` em dev (tsx) e `dist/` no build: views/ e public/ ficam ao lado
@@ -28,6 +29,7 @@ export function createApp(): Express {
   );
 
   app.use(pagesRouter);
+  app.use(checkoutRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

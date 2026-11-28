@@ -2,7 +2,6 @@ import { Router } from 'express';
 
 import { query } from '../db/pool.js';
 import { formatBRL } from '../lib/money.js';
-import { formRateLimit, originCheck } from '../middleware/security.js';
 
 interface Produto {
   id: string;
@@ -39,16 +38,4 @@ pagesRouter.get('/', async (_req, res, next) => {
   } catch (err) {
     next(err);
   }
-});
-
-// Rotas de formulário: originCheck e rate limit ficam aqui, e não no app,
-// para não afetar o router de webhooks (Task 7), que recebe POSTs do
-// gateway sem Origin/Referer.
-pagesRouter.post('/checkout', originCheck, formRateLimit, (_req, res) => {
-  // Placeholder: o handler real (cria pedido + chama o gateway) é a Task 6.
-  res.status(501).render('erro', {
-    titulo: 'Em breve',
-    status: 501,
-    mensagem: 'O checkout ainda está sendo preparado.',
-  });
 });

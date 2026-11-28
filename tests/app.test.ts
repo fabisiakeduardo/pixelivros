@@ -65,8 +65,9 @@ test('POST com Origin do mesmo host passa pelo originCheck', async () => {
     body: 'name=Fulano+de+Tal&email=fulano%40exemplo.com&cpf=12345678909',
   });
 
-  // O handler do checkout chega na Task 6; o importante é não ser 403.
-  assert.notEqual(res.status, 403);
+  // Passou pelo originCheck e caiu na validação do handler: o corpo não
+  // traz idempotency_key, então o schema rejeita com 422.
+  assert.equal(res.status, 422);
 });
 
 test('rota inexistente responde 404', async () => {
