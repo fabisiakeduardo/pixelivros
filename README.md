@@ -28,7 +28,9 @@ simuladas localmente — nenhum pagamento real nem chamada externa).
 
 Para apontar ao gateway de staging real, copie `.env.example` para `.env`,
 preencha `JF_GATEWAY_TOKEN` e `WEBHOOK_SECRET`, ajuste `GATEWAY_MODE=live`
-e suba o compose de novo (o `.env` é lido automaticamente).
+e suba o compose de novo. O `.env` é o caminho documentado: o compose o
+lê automaticamente via `env_file`, e só por ele o `JF_GATEWAY_TOKEN`
+chega ao container — exportar a variável no shell não basta.
 
 ### Sem Docker (Node + Postgres no host)
 
@@ -57,12 +59,17 @@ Espelham `.env.example`:
 | `JF_GATEWAY_TOKEN` | só em `live` | — | Token bearer do gateway Juntos Se Faz (staging) |
 | `JF_GATEWAY_BASE_URL` | não | `https://www.juntosefaz.com.br/gateway/api/v1` | URL base da API do gateway |
 | `GATEWAY_MODE` | não | `mock` | `live` = gateway real · `mock` = respostas simuladas localmente |
-| `WEBHOOK_SECRET` | **sim** | — | Segredo para assinar/verificar as notificações de webhook |
+| `WEBHOOK_SECRET` | **sim**² | — | Segredo para assinar/verificar as notificações de webhook |
 | `PUBLIC_BASE_URL` | não | `http://localhost:3000` | URL pública da loja (callbacks e destino do webhook simulado) |
 | `SIMULATOR_ENABLED` | não | `true` em `mock`, `false` em `live` | Habilita o simulador local de notificações |
 
 ¹ Tem um default de desenvolvimento; em produção deve ser definida
 explicitamente.
+
+² Exigida pela aplicação, mas o compose preenche com o default de
+desenvolvimento `segredo-local-do-compose` quando nem `.env` nem shell a
+definem — suficiente para a demo local; defina um valor próprio para
+qualquer uso real.
 
 ## Gateway de pagamento: Juntos Se Faz (staging)
 
@@ -171,11 +178,11 @@ npm test
 ```
 
 Os testes de integração precisam de um Postgres acessível via
-`DATABASE_URL` (o serviço `db` do compose atende). São 85 testes cobrindo
+`DATABASE_URL` (o serviço `db` do compose atende). A suíte cobre
 validação de CPF, schema do checkout, criação/idempotência de pedidos,
 transições de estado, dedupe/órfaos/stale do webhook, assinatura HMAC,
 simulador, download do PDF e migrations. Dentro do compose dá para rodar
-na imagem de build:
+na imagem de build (com o `db` no ar via `docker compose up -d db`):
 
 ```bash
 docker build --target build -t pixelivros-dev .
