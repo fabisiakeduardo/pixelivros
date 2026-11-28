@@ -14,6 +14,9 @@ const server = createApp().listen(config.port, () => {
 
 function desligar(sinal: string): void {
   console.log(`${sinal} recebido, encerrando...`);
+  // Fecha as conexões keep-alive ociosas para o server.close() não
+  // ficar pendurado esperando clientes parados.
+  server.closeIdleConnections();
   server.close(() => {
     void closePool().then(() => process.exit(0));
   });
