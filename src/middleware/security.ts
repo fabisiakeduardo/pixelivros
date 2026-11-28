@@ -46,12 +46,23 @@ export function originCheck(
   });
 }
 
+// A app é exposta diretamente (compose publica a porta 3000, sem proxy
+// reverso documentado), então `trust proxy` fica desligado e a chave dos
+// limiters é sempre o IP real da conexão — nunca um X-Forwarded-For que o
+// cliente possa forjar para escapar do limite. Como um middlebox no caminho
+// ainda pode injetar XFF, desligamos a validação do express-rate-limit que
+// transformaria esse header inesperado em erro 500.
+const rateLimitValidations = {
+  xForwardedForHeader: false,
+};
+
 // Limite do endpoint de webhook: o emissor legítimo envia poucos
 // eventos por pagamento; 60/min é folgado e barateia abuso. Resposta em
 // JSON (rota de API, não formulário) e sem originCheck.
 export const webhookRateLimit = rateLimit({
   windowMs: 60_000,
   limit: 60,
+  validate: rateLimitValidations,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   handler: (_req, res) => {
@@ -65,6 +76,7 @@ export const webhookRateLimit = rateLimit({
 export const simulatorRateLimit = rateLimit({
   windowMs: 60_000,
   limit: 30,
+  validate: rateLimitValidations,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   handler: (_req, res) => {
@@ -76,6 +88,7 @@ export const simulatorRateLimit = rateLimit({
 export const formRateLimit = rateLimit({
   windowMs: 60_000,
   limit: 20,
+  validate: rateLimitValidations,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   handler: (_req, res) => {

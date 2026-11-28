@@ -2,6 +2,7 @@ import { Router } from 'express';
 
 import { query } from '../db/pool.js';
 import { formatBRL } from '../lib/money.js';
+import { formRateLimit } from '../middleware/security.js';
 import { orderStatusLabel } from '../orders/statusMap.js';
 
 interface Produto {
@@ -59,8 +60,10 @@ pagesRouter.get('/', async (_req, res, next) => {
 
 // Consulta simples por e-mail: sem senha nem sessão — o link de cada
 // pedido já é um UUID não adivinhável, então o e-mail funciona como
-// "chave" de consulta. O texto da página deixa isso explícito.
-pagesRouter.get('/meus-pedidos', async (req, res, next) => {
+// "chave" de consulta. O texto da página deixa isso explícito. O rate
+// limit é o mesmo dos formulários: enumeração de e-mails é raspagem de
+// baixo custo e o limite a encarece sem afetar uso normal.
+pagesRouter.get('/meus-pedidos', formRateLimit, async (req, res, next) => {
   try {
     const email =
       typeof req.query.email === 'string'
