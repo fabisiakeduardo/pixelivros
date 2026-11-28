@@ -216,7 +216,9 @@ docker run --rm --network pixelivros_default \
 
 ## Link da aplicação hospedada
 
-Não hospedada — a entrega roda localmente via Docker Compose.
+**<https://app-production-bc17d4a8.up.railway.app>** — deploy no Railway
+(PostgreSQL + app no mesmo projeto, `GATEWAY_MODE=live` com o simulador
+habilitado para demonstração).
 
 ## Documentação adicional
 
