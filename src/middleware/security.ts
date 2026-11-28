@@ -15,10 +15,11 @@ export const securityHeaders = helmet({
 
 // Proteção contra CSRF em POSTs de formulário. A app não usa cookies nem
 // sessão, então o risco de um POST forjado por outro site é baixo — o
-// check existe como camada extra: rejeita quando um sinal explícito de
-// cross-origin aparece (`Sec-Fetch-Site: cross-site`, ou Origin/Referer
-// de outro host) e deixa passar quando os cabeçalhos estão ausentes —
-// navegadores com extensões de privacidade podem suprimi-los.
+// check existe como camada extra: rejeita somente sinais EXPLÍCITOS de
+// cross-origin (`Sec-Fetch-Site: cross-site`, ou Origin/Referer de outro
+// host). Ausência de cabeçalhos — ou `Origin: null`, que navegadores com
+// privacidade reforçada (Tor, Firefox com resistFingerprinting, Brave)
+// enviam em requisições legítimas — deixa passar.
 //
 // Aplicar SOMENTE nas rotas de formulário (routes/pages.ts). Não usar nas
 // rotas de webhook: o gateway envia POSTs sem Origin/Referer e a
@@ -52,10 +53,10 @@ export function originCheck(
   try {
     hostFonte = new URL(fonte).host;
   } catch {
-    hostFonte = null;
+    hostFonte = null; // ex.: `Origin: null` — origem opaca, sem sinal útil
   }
 
-  if (hostFonte === req.get('host')) {
+  if (hostFonte === null || hostFonte === req.get('host')) {
     next();
     return;
   }

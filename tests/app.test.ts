@@ -58,6 +58,19 @@ test('POST sem Origin/Referer passa pelo originCheck (sem sinal cross-origin)', 
   assert.equal(res.status, 422);
 });
 
+test('POST com Origin "null" (navegador com privacidade reforçada) passa', async () => {
+  const res = await fetch(`${baseUrl}/checkout`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/x-www-form-urlencoded',
+      origin: 'null',
+    },
+    body: 'name=Fulano+de+Tal&email=fulano%40exemplo.com&cpf=12345678909',
+  });
+
+  assert.equal(res.status, 422);
+});
+
 test('POST com Origin de outro host → 403', async () => {
   const res = await fetch(`${baseUrl}/checkout`, {
     method: 'POST',
