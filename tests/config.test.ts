@@ -1,74 +1,80 @@
+import './setup.js';
+
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { loadConfig } from '../src/config.js';
 
-test('mode mock não exige credenciais', () => {
-  const config = loadConfig({ PAGSMILE_MODE: 'mock' });
+test('mode mock não exige token do gateway', () => {
+  const config = loadConfig({ GATEWAY_MODE: 'mock', WEBHOOK_SECRET: 'segredo' });
 
-  assert.equal(config.pagsmile.mode, 'mock');
-  assert.equal(config.pagsmile.appId, '');
-  assert.equal(config.pagsmile.secretKey, '');
+  assert.equal(config.gateway.mode, 'mock');
+  assert.equal(config.gateway.token, '');
 });
 
-test('mode live sem secret falha', () => {
+test('mode live sem token falha', () => {
   assert.throws(
-    () => loadConfig({ PAGSMILE_MODE: 'live', PAGSMILE_APP_ID: 'app-123' }),
-    /PAGSMILE_SECRET_KEY/,
+    () => loadConfig({ GATEWAY_MODE: 'live', WEBHOOK_SECRET: 'segredo' }),
+    /JF_GATEWAY_TOKEN/,
   );
-
-  assert.throws(
-    () => loadConfig({ PAGSMILE_MODE: 'live', PAGSMILE_SECRET_KEY: 'segredo' }),
-    /PAGSMILE_APP_ID/,
-  );
-
-  assert.throws(() => loadConfig({ PAGSMILE_MODE: 'live' }), /PAGSMILE/);
 });
 
-test('mode live com credenciais carrega normalmente', () => {
+test('mode live com token carrega normalmente', () => {
   const config = loadConfig({
-    PAGSMILE_MODE: 'live',
-    PAGSMILE_APP_ID: 'app-123',
-    PAGSMILE_SECRET_KEY: 'segredo',
+    GATEWAY_MODE: 'live',
+    JF_GATEWAY_TOKEN: 'jf-token-123',
+    WEBHOOK_SECRET: 'segredo',
   });
 
-  assert.equal(config.pagsmile.mode, 'live');
-  assert.equal(config.pagsmile.appId, 'app-123');
-  assert.equal(config.pagsmile.secretKey, 'segredo');
+  assert.equal(config.gateway.mode, 'live');
+  assert.equal(config.gateway.token, 'jf-token-123');
+});
+
+test('WEBHOOK_SECRET é obrigatória em qualquer modo', () => {
+  assert.throws(() => loadConfig({}), /WEBHOOK_SECRET/);
+  assert.throws(() => loadConfig({ GATEWAY_MODE: 'mock' }), /WEBHOOK_SECRET/);
+  assert.throws(
+    () => loadConfig({ GATEWAY_MODE: 'live', JF_GATEWAY_TOKEN: 'jf-token-123' }),
+    /WEBHOOK_SECRET/,
+  );
 });
 
 test('aplica defaults documentados quando env está vazio', () => {
-  const config = loadConfig({});
+  const config = loadConfig({ WEBHOOK_SECRET: 'segredo' });
 
   assert.equal(config.port, 3000);
-  assert.equal(config.pagsmile.mode, 'mock');
-  assert.equal(config.pagsmile.baseUrl, 'https://gateway-test.pagsmile.com');
+  assert.equal(config.gateway.mode, 'mock');
+  assert.equal(config.gateway.baseUrl, 'https://www.juntosefaz.com.br/gateway/api/v1');
+  assert.equal(config.webhookSecret, 'segredo');
   assert.equal(config.publicBaseUrl, 'http://localhost:3000');
   assert.equal(config.simulatorEnabled, true);
-  assert.equal(config.reconcileIntervalMs, 60_000);
 });
 
 test('valores de env sobrescrevem os defaults', () => {
   const config = loadConfig({
     PORT: '8080',
     DATABASE_URL: 'postgres://u:p@db:5432/loja',
-    PAGSMILE_BASE_URL: 'https://gateway.pagsmile.com',
+    JF_GATEWAY_BASE_URL: 'https://api.juntosefaz.com.br',
+    JF_GATEWAY_TOKEN: 'jf-token-123',
+    WEBHOOK_SECRET: 'outro-segredo',
     PUBLIC_BASE_URL: 'https://loja.exemplo.com',
     SIMULATOR_ENABLED: 'false',
-    RECONCILE_INTERVAL_MS: '30000',
   });
 
   assert.equal(config.port, 8080);
   assert.equal(config.databaseUrl, 'postgres://u:p@db:5432/loja');
-  assert.equal(config.pagsmile.baseUrl, 'https://gateway.pagsmile.com');
+  assert.equal(config.gateway.baseUrl, 'https://api.juntosefaz.com.br');
+  assert.equal(config.gateway.token, 'jf-token-123');
+  assert.equal(config.webhookSecret, 'outro-segredo');
   assert.equal(config.publicBaseUrl, 'https://loja.exemplo.com');
   assert.equal(config.simulatorEnabled, false);
-  assert.equal(config.reconcileIntervalMs, 30_000);
 });
 
 test('valores inválidos falham com erro claro', () => {
-  assert.throws(() => loadConfig({ PAGSMILE_MODE: 'staging' }), /PAGSMILE_MODE/);
-  assert.throws(() => loadConfig({ PORT: 'abc' }), /PORT/);
-  assert.throws(() => loadConfig({ PORT: '0' }), /PORT/);
-  assert.throws(() => loadConfig({ RECONCILE_INTERVAL_MS: '-5' }), /RECONCILE_INTERVAL_MS/);
+  assert.throws(
+    () => loadConfig({ GATEWAY_MODE: 'staging', WEBHOOK_SECRET: 'segredo' }),
+    /GATEWAY_MODE/,
+  );
+  assert.throws(() => loadConfig({ PORT: 'abc', WEBHOOK_SECRET: 'segredo' }), /PORT/);
+  assert.throws(() => loadConfig({ PORT: '0', WEBHOOK_SECRET: 'segredo' }), /PORT/);
 });
