@@ -786,64 +786,6 @@ main.container {
   flex: none;
 }
 
-/* ---------- FAQ (details nativos) ---------- */
-
-.faq {
-  margin-top: 3rem;
-  max-width: 46rem;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.faq__lista {
-  display: grid;
-  gap: 0.7rem;
-}
-
-.faq__item {
-  background: var(--cor-superficie);
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio-p);
-  padding: 0.95rem 1.2rem;
-}
-
-.faq__pergunta {
-  cursor: pointer;
-  font-weight: 700;
-  font-size: 0.94rem;
-  color: var(--cor-tinta);
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.faq__pergunta::-webkit-details-marker {
-  display: none;
-}
-
-.faq__pergunta::after {
-  content: "";
-  flex: none;
-  width: 0.55rem;
-  height: 0.55rem;
-  border-right: 2px solid var(--cor-acento);
-  border-bottom: 2px solid var(--cor-acento);
-  transform: rotate(45deg);
-  transition: transform 0.18s ease;
-}
-
-.faq__item[open] .faq__pergunta::after {
-  transform: rotate(225deg);
-}
-
-.faq__resposta {
-  margin: 0.7rem 0 0;
-  font-size: 0.9rem;
-  color: var(--cor-texto-suave);
-}
-
 .conteudo__nota {
   margin: 1.6rem 0 0;
   font-size: 0.9rem;
@@ -895,13 +837,6 @@ main.container {
 .campo input[aria-invalid="true"] {
   border-color: var(--cor-erro-texto);
   background: #fef8f7;
-}
-
-.campo__dica {
-  display: block;
-  font-size: 0.78rem;
-  color: var(--cor-texto-suave);
-  margin-top: 0.3rem;
 }
 
 .campo__erro {

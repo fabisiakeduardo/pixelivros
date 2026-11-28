@@ -8,6 +8,12 @@
   var cpf = form.querySelector('[data-cpf]');
   if (cpf) {
     cpf.addEventListener('input', function () {
+      // Conta os dígitos antes do cursor para restaurá-lo depois da
+      // reformatação; sem isso, editar no meio joga o cursor pro fim e
+      // embaralha os dígitos seguintes.
+      var digitosAntes = cpf.value
+        .slice(0, cpf.selectionStart)
+        .replace(/\D/g, '').length;
       var digitos = cpf.value.replace(/\D/g, '').slice(0, 11);
       var mascara = '';
       for (var i = 0; i < digitos.length; i++) {
@@ -16,6 +22,13 @@
         mascara += digitos[i];
       }
       cpf.value = mascara;
+      var pos = 0;
+      var vistos = 0;
+      while (pos < mascara.length && vistos < digitosAntes) {
+        if (/\d/.test(mascara[pos])) vistos++;
+        pos++;
+      }
+      cpf.setSelectionRange(pos, pos);
     });
   }
 
