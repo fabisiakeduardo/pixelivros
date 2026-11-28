@@ -8,7 +8,7 @@
   <header class="pedido__cabecalho">
     <h1>Seu pedido</h1>
     <p class="pedido__resumo">
-      <%= produto.title %> — <strong><%= precoFormatado %></strong>
+      <%= produto.title %> · <strong><%= precoFormatado %></strong>
     </p>
     <p class="pedido__id">Pedido <code><%= pedido.id %></code></p>
     <p class="pedido__status">
@@ -34,8 +34,7 @@
         Baixar e-book (PDF)
       </a>
       <p class="download__aviso">
-        Guarde o endereço desta página: é por ela que você baixa o arquivo
-        novamente quando precisar.
+        Guarde o link desta página para baixar o arquivo de novo.
       </p>
     </div>
   <% } %>
@@ -47,8 +46,7 @@
           <img src="<%= qrDataUrl %>" alt="QR Code Pix" width="192"
                height="192">
           <figcaption class="pix__qr-legenda">
-            QR de demonstração — o gateway de staging não emite Pix
-            pagável.
+            QR de demonstração. O gateway de testes não emite Pix pagável.
           </figcaption>
         </figure>
       <% } %>
@@ -62,8 +60,7 @@
       </button>
       <p class="pix__aviso" role="status">
         <span class="spinner" aria-hidden="true"></span>
-        Verificando automaticamente a cada 3s — pode deixar a página
-        aberta.
+        Verificando a cada 3s. Pode deixar a página aberta.
       </p>
     </div>
   <% } %>
@@ -76,7 +73,7 @@
         <% } else { %>
           O pagamento não pôde ser concluído.
         <% } %>
-        Você pode gerar uma nova cobrança Pix e tentar de novo — sem
+        Você pode gerar uma nova cobrança Pix e tentar de novo, sem
         custo adicional.
       </p>
       <% if (ultimaTentativa && ultimaTentativa.refuse_reason) { %>
@@ -148,7 +145,7 @@
     </section>
   <% } %>
 
-  <%# Simulador de notificações: só renderiza com SIMULATOR_ENABLED e só faz sentido com cobrança pendente — o POST vai para /api/pedidos/:id/simulate e o desfecho chega pelo webhook real. %>
+  <%# Simulador: só com SIMULATOR_ENABLED e cobrança pendente. O POST vai para /api/pedidos/:id/simulate e o desfecho chega pelo webhook real. %>
   <% if (simulador && ultimaTentativa && ultimaTentativa.status === 'pending') { %>
     <div class="simulador">
       <p class="simulador__titulo">Modo demonstração</p>

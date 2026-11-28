@@ -54,7 +54,7 @@ export interface OrderView {
 export interface CreateOrderInput {
   name: string;
   email: string;
-  /** CPF com ou sem máscara — normalizado para dígitos antes de persistir. */
+  /** CPF com ou sem máscara; normalizado para dígitos antes de persistir. */
   cpf: string;
   idempotencyKey: string;
 }
@@ -159,7 +159,7 @@ async function atualizarStatusPedido(
 // Reserva a próxima tentativa dentro de uma transação com lock na linha
 // do pedido: o check de status e a alocação do attempt_no são atômicos.
 // Sem isso, um webhook de aprovação (ou um retry concorrente) poderia
-// passar entre a leitura do status e a gravação da tentativa — a
+// passar entre a leitura do status e a gravação da tentativa; a
 // reserva via INSERT já fixa o attempt_no sob UNIQUE(order_id,
 // attempt_no). O FOR UPDATE também faz o UPDATE do webhook esperar o
 // commit, estreitando a janela até a chamada ao gateway.

@@ -12,7 +12,7 @@ const MIGRATIONS_DIR = fileURLToPath(
 
 // Aplica os arquivos `NNN_*.sql` ainda não registrados em
 // `schema_migrations`, em ordem alfabética. Retorna as versões aplicadas
-// nesta execução; idempotente — retorna [] quando não há nada pendente.
+// nesta execução; idempotente; retorna [] quando não há nada pendente.
 export async function runMigrations(): Promise<string[]> {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS schema_migrations (

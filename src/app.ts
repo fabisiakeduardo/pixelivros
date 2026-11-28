@@ -11,7 +11,7 @@ import { simulateRouter } from './routes/simulate.js';
 import { webhooksRouter } from './routes/webhooks.js';
 
 // `src/` em dev (tsx) e `dist/` no build: views/ e public/ ficam ao lado
-// do código compilado — o Dockerfile os copia para dist/.
+// do código compilado; o Dockerfile os copia para dist/.
 const BASE_DIR = fileURLToPath(new URL('.', import.meta.url));
 
 export function createApp(): Express {

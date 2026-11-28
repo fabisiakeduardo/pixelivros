@@ -35,7 +35,7 @@ after(async () => {
   await closePool();
 });
 
-// Cria um pedido real via formulário — o mesmo caminho dos testes de
+// Cria um pedido real via formulário; o mesmo caminho dos testes de
 // webhook, com attempt pending e gateway_payment_id do mock.
 async function criaPedido(): Promise<{
   orderId: string;

@@ -153,7 +153,7 @@ test('repost com a mesma idempotency_key retorna o mesmo pedido, 1 attempt, gate
   }
 });
 
-test('campo amount enviado pelo cliente é ignorado — preço sai do banco', async () => {
+test('campo amount enviado pelo cliente é ignorado; preço sai do banco', async () => {
   const res = await postCheckout(`${formBody()}&amount=999999`);
 
   assert.equal(res.status, 303);

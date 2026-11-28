@@ -45,7 +45,7 @@ function extrairEvento(raw: Buffer): GatewayEvent | null {
 
 // Receiver dos nossos webhooks assinados (o JF não tem webhooks reais; o
 // simulador e integrações externas POSTam aqui). Autenticidade
-// por HMAC — originCheck de formulário não se aplica: o emissor não é um
+// por HMAC; originCheck de formulário não se aplica: o emissor não é um
 // browser.
 webhooksRouter.post(
   '/webhooks/jf',
@@ -78,7 +78,7 @@ webhooksRouter.post(
         return;
       }
 
-      // applied | duplicate | orphan | stale — todos significam que a
+      // applied | duplicate | orphan | stale; todos significam que a
       // entrega foi recebida e não deve ser repetida pelo emissor.
       await applyGatewayEvent(evt);
       res.json({ result: 'success' });

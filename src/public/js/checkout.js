@@ -1,5 +1,5 @@
 // Interações do formulário de checkout: máscara de CPF enquanto digita
-// e trava do botão de envio — o servidor já garante idempotência pela
+// e trava do botão de envio; o servidor já garante idempotência pela
 // idempotency_key; aqui é só a resposta visual do clique.
 (function () {
   var form = document.querySelector('[data-form-checkout]');
@@ -19,7 +19,7 @@
     });
   }
 
-  // O evento submit só dispara quando a validação nativa passa — botão
+  // O evento submit só dispara quando a validação nativa passa; botão
   // travado não impede o usuário de corrigir um campo inválido.
   form.addEventListener('submit', function () {
     var botao = form.querySelector('[data-submit]');

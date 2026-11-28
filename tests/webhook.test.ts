@@ -74,7 +74,7 @@ async function postWebhook(
 }
 
 // Cria um pedido real via formulário e devolve ids do pedido e do
-// pagamento no gateway — o caminho mais próximo do fluxo de produção.
+// pagamento no gateway; o caminho mais próximo do fluxo de produção.
 async function criaPedido(): Promise<{
   orderId: string;
   paymentId: string;
@@ -175,7 +175,7 @@ test('verifySignature aceita assinatura correta e rejeita adulterações', () =>
     false,
   );
   // t adulterado dentro da janela: como v1 = HMAC(t.corpo), reescrever o
-  // timestamp invalida a assinatura — a janela de replay não é contornável.
+  // timestamp invalida a assinatura; a janela de replay não é contornável.
   assert.equal(
     verifySignature(raw, { t: t + 5, v1 }, config.webhookSecret),
     false,

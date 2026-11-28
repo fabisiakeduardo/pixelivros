@@ -16,7 +16,7 @@ export const DEFAULT_TIMEOUT_MS = 10_000;
 
 /**
  * Wrapper mínimo sobre fetch com timeout via AbortController.
- * Não lança em status de erro — o chamador decide como mapear.
+ * Não lança em status de erro; o chamador decide como mapear.
  * Abort/timeout e falhas de rede propagam como exceção do fetch.
  */
 export async function httpRequest(

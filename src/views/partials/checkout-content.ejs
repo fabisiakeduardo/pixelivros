@@ -34,7 +34,7 @@
         <input type="email" name="email" required autocomplete="email"
                placeholder="voce@exemplo.com" value="<%= valores.email %>"
                <% if (errosPorCampo.email) { %>aria-invalid="true"<% } %>>
-        <span class="campo__dica">É para onde vai o acesso do seu pedido.</span>
+        <span class="campo__dica">Serve para consultar o pedido depois.</span>
         <% if (errosPorCampo.email) { %>
           <span class="campo__erro"><%= errosPorCampo.email %></span>
         <% } %>
@@ -46,7 +46,7 @@
                maxlength="14" data-cpf
                value="<%= valores.cpf %>"
                <% if (errosPorCampo.cpf) { %>aria-invalid="true"<% } %>>
-        <span class="campo__dica">Só números — a máscara é aplicada sozinha.</span>
+        <span class="campo__dica">Só números. A máscara formata sozinha.</span>
         <% if (errosPorCampo.cpf) { %>
           <span class="campo__erro"><%= errosPorCampo.cpf %></span>
         <% } %>

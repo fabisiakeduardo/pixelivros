@@ -1,5 +1,5 @@
 /* ============================================================
-   Pixelivros — sistema visual
+   Pixelivros; sistema visual
    Checkout de produto digital com pagamento Pix: superfícies
    claras e neutras, verde Pix como cor de ação, tipografia
    utilitária. Tudo via variáveis para manter consistência.
@@ -415,7 +415,7 @@ main.container {
 /* ---------- Hero (página do produto) ---------- */
 
 /* Painel escuro de produto: malha de pontos + brilho verde-Pix atrás
-   da capa, tudo em gradientes CSS — sem imagens externas. */
+   da capa, tudo em gradientes CSS; sem imagens externas. */
 .hero {
   position: relative;
   border-radius: 16px;
@@ -560,7 +560,7 @@ main.container {
   font-size: 0.96rem;
 }
 
-/* Check desenhado com bordas — nada de ícone externo. */
+/* Check desenhado com bordas; nada de ícone externo. */
 .aprendizado__item::before {
   content: "";
   position: absolute;
@@ -832,7 +832,7 @@ main.container {
   animation: subir 0.3s ease-out backwards;
 }
 
-/* Fade curto aplicado pelo polling antes do reload — a troca de status
+/* Fade curto aplicado pelo polling antes do reload; a troca de status
    parece contínua em vez de um recarregamento seco. */
 .pedido.saindo {
   opacity: 0;
@@ -949,7 +949,7 @@ main.container {
   opacity: 1;
 }
 
-/* O selo principal do pedido "chega" com um leve zoom — reforça a troca
+/* O selo principal do pedido "chega" com um leve zoom; reforça a troca
    de status quando o polling recarrega a página. */
 .pedido__status .status {
   font-size: 0.9rem;

@@ -58,7 +58,7 @@ pagesRouter.get('/', async (_req, res, next) => {
   }
 });
 
-// Consulta simples por e-mail: sem senha nem sessão — o link de cada
+// Consulta simples por e-mail: sem senha nem sessão; o link de cada
 // pedido já é um UUID não adivinhável, então o e-mail funciona como
 // "chave" de consulta. O texto da página deixa isso explícito. O rate
 // limit é o mesmo dos formulários: enumeração de e-mails é raspagem de

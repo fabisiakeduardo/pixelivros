@@ -3,7 +3,7 @@ import PDFDocument from 'pdfkit';
 import type { Produto } from '../orders/service.js';
 
 export interface EbookPdfInput {
-  /** Nome do comprador — aparece no rodapé de licenciamento. */
+  /** Nome do comprador; aparece no rodapé de licenciamento. */
   buyerName: string;
   orderId: string;
   product: Produto;
@@ -24,7 +24,7 @@ const CAPITULOS: Capitulo[] = [
   {
     titulo: '1. O que é o Pix',
     paragrafos: [
-      'O Pix é o sistema de pagamentos instantâneos do Banco Central do Brasil, lançado em novembro de 2020. Ele permite transferências entre contas em poucos segundos, a qualquer hora do dia, todos os dias do ano — inclusive fins de semana e feriados.',
+      'O Pix é o sistema de pagamentos instantâneos do Banco Central do Brasil, lançado em novembro de 2020. Ele permite transferências entre contas em poucos segundos, a qualquer hora do dia, todos os dias do ano; inclusive fins de semana e feriados.',
       'Diferente do boleto, que pode levar até dois dias úteis para compensar, e do cartão, que repassa o valor ao lojista em semanas, o Pix liquida a transação quase em tempo real e com custo baixo ou zero para o recebedor pessoa jurídica.',
       'Para quem vende produtos digitais, essa combinação de rapidez e custo transformou o checkout: o comprador paga, o sistema confirma e a entrega acontece em segundos, sem intervenção manual.',
     ],
@@ -32,9 +32,9 @@ const CAPITULOS: Capitulo[] = [
   {
     titulo: '2. Como funciona uma cobrança Pix',
     paragrafos: [
-      'Uma cobrança Pix começa com a geração de um código — o famoso "copia e cola" — ou de um QR Code que o representa visualmente. Esse código carrega o valor, o recebedor e um identificador único da transação.',
+      'Uma cobrança Pix começa com a geração de um código; o famoso "copia e cola"; ou de um QR Code que o representa visualmente. Esse código carrega o valor, o recebedor e um identificador único da transação.',
       'O comprador abre o aplicativo do banco, cola o código ou aponta a câmera para o QR Code, confere os dados e confirma. O banco pagador envia os fundos, o banco recebedor liquida e o gateway de pagamento notifica a loja por um webhook.',
-      'É o webhook — e não a tela do comprador — que confirma o pagamento. Aplicações bem construídas tratam a confirmação de forma idempotente, pois o gateway pode reenviar a mesma notificação em caso de timeout ou falha de rede.',
+      'É o webhook; e não a tela do comprador; que confirma o pagamento. Aplicações bem construídas tratam a confirmação de forma idempotente, pois o gateway pode reenviar a mesma notificação em caso de timeout ou falha de rede.',
     ],
   },
   {
@@ -42,13 +42,13 @@ const CAPITULOS: Capitulo[] = [
     paragrafos: [
       'O fluxo mínimo de um checkout Pix tem três etapas: criar o pedido com uma chave de idempotência (para que um duplo clique não gere duas cobranças), registrar a cobrança no gateway e exibir o código Pix ao comprador.',
       'Com a cobrança criada, a página do pedido entra em modo de espera: consulta periódica ao status ou notificação em tempo real. Quando o webhook de aprovação chega, o pedido muda para aprovado e o produto é liberado.',
-      'Recusas e falhas fazem parte da vida real. Um bom checkout prevê a retentativa no mesmo pedido, gerando uma nova tentativa de cobrança sem duplicar a compra — e sem perder o histórico do que já aconteceu.',
+      'Recusas e falhas fazem parte da vida real. Um bom checkout prevê a retentativa no mesmo pedido, gerando uma nova tentativa de cobrança sem duplicar a compra; e sem perder o histórico do que já aconteceu.',
     ],
   },
   {
     titulo: '4. Segurança e boas práticas',
     paragrafos: [
-      'Sempre verifique a assinatura dos webhooks antes de aplicar qualquer mudança de estado. Uma notificação falsa de pagamento é a fraude mais simples de tentar — e a mais fácil de bloquear com verificação HMAC.',
+      'Sempre verifique a assinatura dos webhooks antes de aplicar qualquer mudança de estado. Uma notificação falsa de pagamento é a fraude mais simples de tentar; e a mais fácil de bloquear com verificação HMAC.',
       'Guarde a resposta crua do gateway em cada tentativa de pagamento. Quando algo sai errado, esse registro é a diferença entre diagnosticar em minutos e passar dias especulando.',
       'Nunca exponha dados do comprador além do necessário: exiba apenas o que a página do pedido precisa e entregue o produto somente após a confirmação registrada em banco.',
     ],
@@ -114,7 +114,7 @@ export function renderEbookPdf({
   // Quebras de linha vindas do nome do comprador quebrariam o layout do
   // rodapé (text() com lineBreak: false escreveria fora da margem).
   const nomeSeguro = buyerName.replace(/[\r\n]+/g, ' ');
-  const rodape = `Licenciado para ${nomeSeguro} — pedido ${orderId}`;
+  const rodape = `Licenciado para ${nomeSeguro}; pedido ${orderId}`;
   const { start, count } = doc.bufferedPageRange();
   for (let i = start; i < start + count; i++) {
     doc.switchToPage(i);

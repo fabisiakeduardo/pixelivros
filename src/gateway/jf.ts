@@ -23,7 +23,7 @@ interface JfPayment {
 
 /**
  * Cliente real do gateway Juntos Se Faz (staging). A API é simulada e sem
- * persistência: GET não reflete estado e ids não precisam existir — usamos a
+ * persistência: GET não reflete estado e ids não precisam existir; usamos a
  * resposta da ação como confirmação.
  */
 export function createJfGateway(options: JfGatewayOptions): GatewayClient {
@@ -58,7 +58,7 @@ export function createJfGateway(options: JfGatewayOptions): GatewayClient {
 
   return {
     async createPayment(input: CreatePaymentInput): Promise<PaymentResult> {
-      // A criação é sempre pending — não aceitamos `status` na entrada.
+      // A criação é sempre pending; não aceitamos `status` na entrada.
       const payload = await request('POST', '/payments', {
         amount: input.amountReais,
         currency: 'BRL',

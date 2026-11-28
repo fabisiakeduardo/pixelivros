@@ -186,7 +186,7 @@ checkoutRouter.get('/pedido/:id', async (req, res, next) => {
     const qrDataUrl = pixCode ? await pixQrDataUrl(pixCode) : null;
 
     // Linha do tempo com todas as tentativas de cobrança, da mais
-    // recente para a mais antiga — mostra o ciclo de vida do pagamento.
+    // recente para a mais antiga; mostra o ciclo de vida do pagamento.
     const tentativas = attempts.map((tentativa) => ({
       numero: tentativa.attempt_no,
       status: tentativa.status,
@@ -205,7 +205,7 @@ checkoutRouter.get('/pedido/:id', async (req, res, next) => {
       pixCode,
       qrDataUrl,
       podeRetentar,
-      // Botões do simulador de notificações — só em dev/staging.
+      // Botões do simulador de notificações; só em dev/staging.
       simulador: config.simulatorEnabled,
     });
   } catch (err) {

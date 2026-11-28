@@ -22,7 +22,7 @@ function paramId(req: Request): string {
 }
 
 // Dispara a simulação do desfecho da cobrança pendente. Só existe
-// com SIMULATOR_ENABLED=true — desabilitada, responde 404 como qualquer
+// com SIMULATOR_ENABLED=true; desabilitada, responde 404 como qualquer
 // rota inexistente, sem vazar que o recurso existe. A transição de estado
 // acontece no webhook real POSTado pelo serviço, não aqui.
 simulateRouter.post(

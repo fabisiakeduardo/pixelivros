@@ -27,9 +27,9 @@ interface MockPayment {
 
 /**
  * Gateway simulado localmente (GATEWAY_MODE=mock). Mantém o mesmo contrato e
- * formato de resposta da API JF real — ids `payments_<hex16>`, `pix_code`
+ * formato de resposta da API JF real; ids `payments_<hex16>`, `pix_code`
  * `SIMULATED_PIX_NOT_PAYABLE_<id>`, `environment: 'staging'`,
- * `simulated: true` — mas guarda estado em memória para o fluxo de dev.
+ * `simulated: true`; mas guarda estado em memória para o fluxo de dev.
  * Como na API real, ids não precisam existir: ações e GET sobre um id
  * desconhecido respondem normalmente.
  */

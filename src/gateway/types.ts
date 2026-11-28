@@ -1,7 +1,7 @@
 export type PaymentAction = 'approve' | 'decline' | 'cancel';
 
 export interface CreatePaymentInput {
-  /** Valor em reais (ex.: 19.9) — convertido pelo chamador via toGatewayAmount. */
+  /** Valor em reais (ex.: 19.9); convertido pelo chamador via toGatewayAmount. */
   amountReais: number;
   /** Nossa referência do pagamento (order.id). */
   reference: string;

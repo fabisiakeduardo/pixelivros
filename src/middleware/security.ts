@@ -14,12 +14,12 @@ export const securityHeaders = helmet({
 });
 
 // Proteção contra CSRF em POSTs de formulário. A app não usa cookies nem
-// sessão, então o risco de um POST forjado por outro site é baixo — o
+// sessão, então o risco de um POST forjado por outro site é baixo; o
 // check existe como camada extra: rejeita somente sinais EXPLÍCITOS de
 // cross-origin (`Sec-Fetch-Site: cross-site`, ou Origin/Referer de outro
-// host). Ausência de cabeçalhos — ou `Origin: null`, que navegadores com
+// host). Ausência de cabeçalhos; ou `Origin: null`, que navegadores com
 // privacidade reforçada (Tor, Firefox com resistFingerprinting, Brave)
-// enviam em requisições legítimas — deixa passar.
+// enviam em requisições legítimas; deixa passar.
 //
 // Aplicar SOMENTE nas rotas de formulário (routes/pages.ts). Não usar nas
 // rotas de webhook: o gateway envia POSTs sem Origin/Referer e a
@@ -53,7 +53,7 @@ export function originCheck(
   try {
     hostFonte = new URL(fonte).host;
   } catch {
-    hostFonte = null; // ex.: `Origin: null` — origem opaca, sem sinal útil
+    hostFonte = null; // ex.: `Origin: null`; origem opaca, sem sinal útil
   }
 
   if (hostFonte === null || hostFonte === req.get('host')) {
@@ -66,7 +66,7 @@ export function originCheck(
 
 // A app é exposta diretamente (compose publica a porta 3000, sem proxy
 // reverso documentado), então `trust proxy` fica desligado e a chave dos
-// limiters é sempre o IP real da conexão — nunca um X-Forwarded-For que o
+// limiters é sempre o IP real da conexão; nunca um X-Forwarded-For que o
 // cliente possa forjar para escapar do limite. Como um middlebox no caminho
 // ainda pode injetar XFF, desligamos a validação do express-rate-limit que
 // transformaria esse header inesperado em erro 500.
@@ -89,7 +89,7 @@ export const webhookRateLimit = rateLimit({
 });
 
 // Limite do endpoint do simulador: acionar uma ação no gateway é
-// operação manual de dev — cliques repetidos são raros. 30/min é folgado
+// operação manual de dev; cliques repetidos são raros. 30/min é folgado
 // e contém abuso caso o simulador fique habilitado fora de dev.
 export const simulatorRateLimit = rateLimit({
   windowMs: 60_000,

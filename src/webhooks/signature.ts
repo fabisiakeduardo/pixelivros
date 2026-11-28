@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 // Formato do header de assinatura das nossas notificações de webhook:
 //   X-Webhook-Signature: t=<unix>,v1=<hex>
-// `v1` é o HMAC-SHA256 de `${t}.${corpo cru}` com WEBHOOK_SECRET — o mesmo
+// `v1` é o HMAC-SHA256 de `${t}.${corpo cru}` com WEBHOOK_SECRET; o mesmo
 // esquema do Stripe. Como o timestamp entra no MAC, reescrevê-lo invalida a
 // assinatura: a janela de ±300s contra replays antigos não é contornável.
 export interface SignatureHeader {
@@ -14,7 +14,7 @@ const V1_HEX_RE = /^[0-9a-f]+$/i;
 
 /**
  * Extrai `{ t, v1 }` de `X-Webhook-Signature: t=<unix>,v1=<hex>`.
- * Retorna null para qualquer formato fora do esperado — o chamador
+ * Retorna null para qualquer formato fora do esperado; o chamador
  * decide entre 400 (malformado) e 401 (assinatura incorreta).
  */
 export function parseSignatureHeader(
@@ -47,7 +47,7 @@ export function parseSignatureHeader(
   return { t, v1 };
 }
 
-// `t.` é prefixado ao corpo dentro do MAC — o timestamp assinado é
+// `t.` é prefixado ao corpo dentro do MAC; o timestamp assinado é
 // autenticado junto com o payload.
 function hmacV1(t: number, rawBody: Buffer | string, secret: string): string {
   return createHmac('sha256', secret)

@@ -11,7 +11,7 @@ import { signPayload } from '../webhooks/signature.js';
 const WEBHOOK_TIMEOUT_MS = 10_000;
 
 /**
- * A tentativa atual não está `pending` — o simulador só move cobranças
+ * A tentativa atual não está `pending`; o simulador só move cobranças
  * abertas. A rota mapeia para 409.
  */
 export class SimulacaoIndisponivelError extends Error {
@@ -33,7 +33,7 @@ export class WebhookSimulacaoError extends Error {
 
 /**
  * Simula o desfecho de uma cobrança pendente pelo caminho REAL de
- * produção — o gateway JF de staging não emite webhooks, então nós
+ * produção; o gateway JF de staging não emite webhooks, então nós
  * mesmos disparamos a notificação:
  *
  * 1. `gateway.performAction` executa a ação de verdade no gateway
@@ -41,11 +41,11 @@ export class WebhookSimulacaoError extends Error {
  * 2. montamos o evento no formato que o gateway emitiria;
  * 3. o corpo é assinado com `signPayload` e POSTado via HTTP real no
  *    próprio `/webhooks/jf`, passando por verificação HMAC, dedupe e
- *    `applyGatewayEvent` — nada de bypass nem escrita direta no banco.
+ *    `applyGatewayEvent`; nada de bypass nem escrita direta no banco.
  *
  * `webhookUrl` é injetada pelo chamador: a rota usa
  * `${config.publicBaseUrl}/webhooks/jf`; testes apontam para o servidor
- * ephemeral. Retorna void — a transição de estado é feita pelo webhook.
+ * ephemeral. Retorna void; a transição de estado é feita pelo webhook.
  */
 export async function simulateOutcome(
   orderId: string,

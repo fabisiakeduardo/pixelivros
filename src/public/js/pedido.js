@@ -11,7 +11,7 @@
 
   // Botão "copiar" do código Pix: confirma por alguns segundos e volta
   // ao rótulo original. Fora de contexto seguro (http), navigator.clipboard
-  // não existe — o fallback é selecionar o campo para cópia manual.
+  // não existe; o fallback é selecionar o campo para cópia manual.
   var botao = document.querySelector('[data-copiar-pix]');
   var campo = document.querySelector('.pix__code');
   if (botao && campo) {
@@ -56,11 +56,11 @@
     });
   }
 
-  // Pedido já finalizado: nada a acompanhar — o polling só roda enquanto
+  // Pedido já finalizado: nada a acompanhar; o polling só roda enquanto
   // a página pode mudar de estado.
   if (TERMINAIS.indexOf(status) !== -1) return;
 
-  // Sai com um fade curto antes de recarregar — a troca de status parece
+  // Sai com um fade curto antes de recarregar; a troca de status parece
   // contínua em vez de um recarregamento seco.
   function recarregarSuave() {
     root.classList.add('saindo');
@@ -75,7 +75,7 @@
         headers: { accept: 'application/json' },
       });
       // Resposta não-2xx é transitória (deploy, 5xx pontual): ignora e
-      // segue para o reagendamento — não pode matar o polling.
+      // segue para o reagendamento; não pode matar o polling.
       if (res.ok) {
         var dados = await res.json();
         if (
@@ -97,7 +97,7 @@
   setTimeout(verificar, 3000);
 
   // Botões do simulador de notificações (só dev): POSTa o outcome
-  // e recarrega — o novo status já foi aplicado pelo webhook no POST.
+  // e recarrega; o novo status já foi aplicado pelo webhook no POST.
   var botoesSim = document.querySelectorAll('[data-simulate]');
   for (var i = 0; i < botoesSim.length; i++) {
     botoesSim[i].addEventListener('click', function (evento) {

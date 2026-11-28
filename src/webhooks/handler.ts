@@ -41,13 +41,13 @@ interface TentativaRow {
 /**
  * Aplica um evento já autenticado do gateway, de forma idempotente:
  *
- * - `duplicate` — mesmo `payment_id:status` já processado (dedupe_key
+ * - `duplicate`; mesmo `payment_id:status` já processado (dedupe_key
  *   UNIQUE em webhook_events);
- * - `orphan` — `gateway_payment_id` desconhecido; o evento é gravado
+ * - `orphan`; `gateway_payment_id` desconhecido; o evento é gravado
  *   mesmo assim para auditoria;
- * - `stale` — a tentativa já está em estado terminal (approved/
+ * - `stale`; a tentativa já está em estado terminal (approved/
  *   cancelled); evento atrasado/fora de ordem vira no-op;
- * - `applied` — tentativa e pedido atualizados.
+ * - `applied`; tentativa e pedido atualizados.
  *
  * Tudo dentro de uma única transação: se algo falhar no meio, o evento
  * não fica marcado como processado e a entrega pode ser repetida.

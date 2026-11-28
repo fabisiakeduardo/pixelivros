@@ -23,7 +23,7 @@ before(async () => {
   const { port } = server.address() as AddressInfo;
   baseUrl = `http://127.0.0.1:${port}`;
   // O simulador POSTa o webhook em `${config.publicBaseUrl}/webhooks/jf`
-  // — aponta para o servidor ephemeral, como nos testes do simulador.
+  //; aponta para o servidor ephemeral, como nos testes do simulador.
   config.publicBaseUrl = baseUrl;
 });
 
