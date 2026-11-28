@@ -2,8 +2,8 @@ import type { NextFunction, Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 
-// Headers de segurança. A CSP permite `img-src data:` porque o QR Code do
-// Pix é renderizado como imagem base64 inline (Task 6).
+// Headers de segurança. A CSP permite `img-src data:` para imagens inline
+// em base64 (ex.: QR code caso o gateway retorne uma imagem).
 export const securityHeaders = helmet({
   contentSecurityPolicy: {
     directives: {
@@ -17,8 +17,8 @@ export const securityHeaders = helmet({
 // como fallback) apontando para o mesmo host da requisição.
 //
 // Aplicar SOMENTE nas rotas de formulário (routes/pages.ts). Não usar nas
-// rotas de webhook (Task 7): o gateway envia POSTs sem Origin/Referer e
-// a autenticidade lá é validada por assinatura.
+// rotas de webhook: o gateway envia POSTs sem Origin/Referer e a
+// autenticidade lá é validada por assinatura.
 export function originCheck(
   req: Request,
   res: Response,
@@ -70,7 +70,7 @@ export const webhookRateLimit = rateLimit({
   },
 });
 
-// Limite do endpoint do simulador (Task 8): acionar uma ação no gateway é
+// Limite do endpoint do simulador: acionar uma ação no gateway é
 // operação manual de dev — cliques repetidos são raros. 30/min é folgado
 // e contém abuso caso o simulador fique habilitado fora de dev.
 export const simulatorRateLimit = rateLimit({

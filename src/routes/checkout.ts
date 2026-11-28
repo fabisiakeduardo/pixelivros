@@ -76,8 +76,8 @@ checkoutRouter.get('/checkout', async (_req, res, next) => {
 });
 
 // POST de formulário: originCheck + rate limit ficam nas rotas, e não no
-// app, para não afetar o router de webhooks (Task 7), que recebe POSTs do
-// gateway sem Origin/Referer.
+// app, para não afetar o router de webhooks, que recebe POSTs do gateway
+// sem Origin/Referer.
 checkoutRouter.post(
   '/checkout',
   originCheck,
@@ -156,7 +156,7 @@ checkoutRouter.get('/pedido/:id', async (req, res, next) => {
       statusLabel: orderStatusLabel(order.status),
       pixCode,
       podeRetentar,
-      // Botões do simulador de notificações (Task 8) — só em dev/staging.
+      // Botões do simulador de notificações — só em dev/staging.
       simulador: config.simulatorEnabled,
     });
   } catch (err) {
@@ -164,7 +164,7 @@ checkoutRouter.get('/pedido/:id', async (req, res, next) => {
   }
 });
 
-// Consumido pelo polling da página do pedido (Task 8/9 também usam).
+// Consumido pelo polling da página do pedido.
 checkoutRouter.get('/api/pedidos/:id/status', async (req, res, next) => {
   try {
     const orderId = paramId(req);

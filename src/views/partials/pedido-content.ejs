@@ -99,7 +99,7 @@
     </form>
   <% } %>
 
-  <%# Simulador de notificações (Task 8): só renderiza com SIMULATOR_ENABLED e só faz sentido com cobrança pendente — o POST vai para /api/pedidos/:id/simulate e o desfecho chega pelo webhook real. %>
+  <%# Simulador de notificações: só renderiza com SIMULATOR_ENABLED e só faz sentido com cobrança pendente — o POST vai para /api/pedidos/:id/simulate e o desfecho chega pelo webhook real. %>
   <% if (simulador && ultimaTentativa && ultimaTentativa.status === 'pending') { %>
     <div class="simulador">
       <p>Simulador de notificações (ambiente de testes):</p>

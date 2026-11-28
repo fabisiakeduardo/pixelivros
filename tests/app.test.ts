@@ -77,7 +77,7 @@ test('rota inexistente responde 404', async () => {
   assert.equal(res.status, 404);
 });
 
-// --- Task 10: UX das páginas ---
+// --- Páginas e elementos de UX ---
 
 test('GET / responde 200 com link para meus pedidos', async () => {
   const res = await fetch(`${baseUrl}/`);

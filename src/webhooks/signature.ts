@@ -59,7 +59,7 @@ function hmacV1(t: number, rawBody: Buffer | string, secret: string): string {
 /**
  * Monta o header `t=<unix>,v1=<hex>` completo para o corpo cru, pronto
  * para o campo `X-Webhook-Signature`. `t` opcional existe para testes;
- * emissores reais usam o instante atual. O simulador (Task 8) assina o
+ * emissores reais usam o instante atual. O simulador assina o
  * evento por aqui antes de POSTar no endpoint de webhook.
  */
 export function signPayload(

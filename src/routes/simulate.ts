@@ -21,7 +21,7 @@ function paramId(req: Request): string {
   return typeof id === 'string' ? id : '';
 }
 
-// Dispara a simulação do desfecho da cobrança pendente (Task 8). Só existe
+// Dispara a simulação do desfecho da cobrança pendente. Só existe
 // com SIMULATOR_ENABLED=true — desabilitada, responde 404 como qualquer
 // rota inexistente, sem vazar que o recurso existe. A transição de estado
 // acontece no webhook real POSTado pelo serviço, não aqui.

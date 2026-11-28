@@ -44,7 +44,7 @@ function extrairEvento(raw: Buffer): GatewayEvent | null {
 }
 
 // Receiver dos nossos webhooks assinados (o JF não tem webhooks reais; o
-// simulador da Task 8 e integrações externas POSTam aqui). Autenticidade
+// simulador e integrações externas POSTam aqui). Autenticidade
 // por HMAC — originCheck de formulário não se aplica: o emissor não é um
 // browser.
 webhooksRouter.post(

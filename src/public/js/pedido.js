@@ -87,7 +87,7 @@
 
   setTimeout(verificar, 3000);
 
-  // Botões do simulador de notificações (Task 8, só dev): POSTa o outcome
+  // Botões do simulador de notificações (só dev): POSTa o outcome
   // e recarrega — o novo status já foi aplicado pelo webhook no POST.
   var botoesSim = document.querySelectorAll('[data-simulate]');
   for (var i = 0; i < botoesSim.length; i++) {
