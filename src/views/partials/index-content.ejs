@@ -1,71 +1,188 @@
 <section class="hero">
-  <div class="hero__grade">
-    <div class="hero__capa">
-      <%- include('capa', { titulo: produto.title, capaClasse: '' }) %>
+  <div class="hero__texto">
+    <h1 class="hero__titulo">
+      Receba pagamentos via Pix sem complicação
+    </h1>
+    <p class="hero__descricao"><%= produto.description %></p>
+    <div class="hero__compra">
+      <a class="botao botao--primario botao--pilula" href="/checkout">
+        Comprar por <%= precoFormatado %>
+      </a>
+      <a class="hero__link" href="#como-funciona">Como funciona</a>
     </div>
+  </div>
 
-    <div class="hero__info">
-      <h1 class="hero__titulo"><%= produto.title %></h1>
-      <p class="hero__descricao"><%= produto.description %></p>
-
-      <div class="hero__compra">
-        <p class="hero__preco"><%= precoFormatado %></p>
-        <a class="botao botao--primario" href="/checkout">
-          Comprar por <%= precoFormatado %>
-        </a>
-      </div>
-
-      <ul class="confianca">
-        <li class="confianca__item">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-            <rect x="7.8" y="7.8" width="8.4" height="8.4" rx="2"
-                  transform="rotate(45 12 12)"
-                  fill="none" stroke="currentColor" stroke-width="1.8"/>
-            <circle cx="12" cy="12" r="1.6" fill="currentColor"/>
-          </svg>
-          Pagamento via Pix
-        </li>
-        <li class="confianca__item">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
-               fill="none" stroke="currentColor" stroke-width="1.8"
-               stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="8.5"/>
-            <path d="m8.5 12.2 2.4 2.4 4.6-5"/>
-          </svg>
-          Confirmação automática
-        </li>
-        <li class="confianca__item">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
-               fill="none" stroke="currentColor" stroke-width="1.8"
-               stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 4v11m0 0-4-4m4 4 4-4"/>
-            <path d="M5 19.5h14"/>
-          </svg>
-          Download imediato
-        </li>
-      </ul>
-    </div>
+  <div class="leque" aria-hidden="true">
+    <%- include('capa', { titulo: produto.title, capaClasse: 'capa--verde capa--leque-esq' }) %>
+    <%- include('capa', { titulo: produto.title, capaClasse: 'capa--leque-cen' }) %>
+    <%- include('capa', { titulo: produto.title, capaClasse: 'capa--clara capa--leque-dir' }) %>
   </div>
 </section>
 
+<section class="passos" id="como-funciona">
+  <h2 class="secao-titulo">Como funciona</h2>
+  <ol class="passos__lista">
+    <li class="passo">
+      <span class="passo__num">1</span>
+      <h3 class="passo__titulo">Informe seus dados</h3>
+      <p class="passo__texto">
+        Nome, e-mail e CPF. Não precisa criar conta nem senha.
+      </p>
+    </li>
+    <li class="passo">
+      <span class="passo__num">2</span>
+      <h3 class="passo__titulo">Pague com Pix</h3>
+      <p class="passo__texto">
+        Escaneie o QR code ou copie o código copia e cola.
+      </p>
+    </li>
+    <li class="passo">
+      <span class="passo__num">3</span>
+      <h3 class="passo__titulo">Baixe o PDF</h3>
+      <p class="passo__texto">
+        O download é liberado assim que o pagamento confirma.
+      </p>
+    </li>
+  </ol>
+</section>
+
 <section class="conteudo">
-  <h2 class="conteudo__titulo">O que você vai aprender</h2>
+  <h2 class="secao-titulo">O que você vai aprender</h2>
   <ul class="aprendizado">
     <li class="aprendizado__item">
-      Como funciona uma cobrança Pix de ponta a ponta, do pedido à
-      confirmação do pagamento
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <rect x="7.8" y="7.8" width="8.4" height="8.4" rx="2"
+              transform="rotate(45 12 12)"
+              fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <circle cx="12" cy="12" r="1.6" fill="currentColor"/>
+      </svg>
+      <div>
+        <h3 class="aprendizado__titulo">Cobranças de ponta a ponta</h3>
+        <p class="aprendizado__texto">
+          Do pedido à confirmação: o ciclo completo de uma cobrança Pix.
+        </p>
+      </div>
     </li>
     <li class="aprendizado__item">
-      Como gerar e exibir o código Pix copia e cola para o comprador
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"
+           fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="m8 8-4 4 4 4M16 8l4 4-4 4"/>
+      </svg>
+      <div>
+        <h3 class="aprendizado__titulo">Copia e cola e QR code</h3>
+        <p class="aprendizado__texto">
+          Como gerar e exibir o código Pix para o comprador pagar.
+        </p>
+      </div>
     </li>
     <li class="aprendizado__item">
-      Como tratar webhooks de confirmação, recusas e novas tentativas
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"
+           fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/>
+      </svg>
+      <div>
+        <h3 class="aprendizado__titulo">Webhooks e retentativas</h3>
+        <p class="aprendizado__texto">
+          Como tratar confirmações, recusas e novas tentativas.
+        </p>
+      </div>
     </li>
     <li class="aprendizado__item">
-      Boas práticas de idempotência e segurança para vender produtos
-      digitais
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"
+           fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3.5 5 6v5.5c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6Z"/>
+        <path d="m9.3 12 2 2 3.6-4"/>
+      </svg>
+      <div>
+        <h3 class="aprendizado__titulo">Idempotência e segurança</h3>
+        <p class="aprendizado__texto">
+          Boas práticas para vender produtos digitais com segurança.
+        </p>
+      </div>
     </li>
   </ul>
+</section>
+
+<section class="destaque">
+  <div class="destaque__produto">
+    <%- include('capa', { titulo: produto.title, capaClasse: 'capa--mini' }) %>
+    <div class="destaque__info">
+      <h2 class="destaque__titulo"><%= produto.title %></h2>
+      <p class="destaque__formato">e-book em PDF · download imediato</p>
+    </div>
+  </div>
+  <div class="destaque__acao">
+    <p class="destaque__preco"><%= precoFormatado %></p>
+    <a class="botao botao--primario botao--pilula" href="/checkout">
+      Comprar agora
+    </a>
+  </div>
+  <ul class="destaque__confianca">
+    <li>
+      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+        <rect x="7.8" y="7.8" width="8.4" height="8.4" rx="2"
+              transform="rotate(45 12 12)"
+              fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <circle cx="12" cy="12" r="1.6" fill="currentColor"/>
+      </svg>
+      Pagamento via Pix
+    </li>
+    <li>
+      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"
+           fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="8.5"/>
+        <path d="m8.5 12.2 2.4 2.4 4.6-5"/>
+      </svg>
+      Confirmação automática
+    </li>
+    <li>
+      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"
+           fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 4v11m0 0-4-4m4 4 4-4"/>
+        <path d="M5 19.5h14"/>
+      </svg>
+      Download imediato
+    </li>
+  </ul>
+</section>
+
+<section class="faq">
+  <h2 class="secao-titulo">Perguntas frequentes</h2>
+  <div class="faq__lista">
+    <details class="faq__item">
+      <summary class="faq__pergunta">Preciso criar uma conta?</summary>
+      <p class="faq__resposta">
+        Não. O link do seu pedido é o seu acesso — guarde o endereço da
+        página para baixar o e-book de novo quando quiser.
+      </p>
+    </details>
+    <details class="faq__item">
+      <summary class="faq__pergunta">Como recebo o e-book?</summary>
+      <p class="faq__resposta">
+        Assim que o pagamento é confirmado, o botão de download aparece
+        na página do pedido. O arquivo é um PDF comum.
+      </p>
+    </details>
+    <details class="faq__item">
+      <summary class="faq__pergunta">E se o pagamento Pix falhar?</summary>
+      <p class="faq__resposta">
+        Você pode gerar uma nova cobrança na mesma página do pedido,
+        sem custo adicional.
+      </p>
+    </details>
+    <details class="faq__item">
+      <summary class="faq__pergunta">É uma cobrança de verdade?</summary>
+      <p class="faq__resposta">
+        Não. Este é um ambiente de demonstração: o Pix gerado é simulado
+        e nenhum valor é cobrado.
+      </p>
+    </details>
+  </div>
   <p class="conteudo__nota">
     Já comprou? <a href="/meus-pedidos">Consulte seus pedidos</a>.
   </p>
