@@ -1,0 +1,20 @@
+<%# Capa do e-book desenhada em CSS: lombada, pixel-art e a marca Pix em
+    SVG — nenhuma imagem externa, então funciona dentro da CSP. %>
+<div class="capa<%= typeof capaClasse !== 'undefined' && capaClasse ? ' ' + capaClasse : '' %>"
+     aria-hidden="true">
+  <div class="capa__frente">
+    <span class="capa__pixels"></span>
+    <span class="capa__editora">Pixelivros</span>
+    <span class="capa__titulo"><%= titulo %></span>
+    <span class="capa__pix">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+        <rect x="7.8" y="7.8" width="8.4" height="8.4" rx="2"
+              transform="rotate(45 12 12)"
+              fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <circle cx="12" cy="12" r="1.6" fill="currentColor"/>
+      </svg>
+      <span>pagamentos.pix</span>
+    </span>
+    <span class="capa__formato">e-book · PDF</span>
+  </div>
+</div>

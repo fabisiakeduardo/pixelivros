@@ -44,6 +44,21 @@ export function orderStatusLabel(status: string): string {
   return ORDER_STATUS_LABEL[status as OrderStatus] ?? status;
 }
 
+// Rótulos das tentativas de cobrança (linha do tempo da página do pedido).
+// 'pending' e 'error' são vocabulário da tentativa, não do pedido.
+export const ATTEMPT_STATUS_LABEL: Record<AttemptStatus, string> = {
+  pending: 'Aguardando pagamento',
+  approved: 'Pagamento aprovado',
+  declined: 'Pagamento recusado',
+  failed: 'Pagamento falhou',
+  cancelled: 'Cobrança cancelada',
+  error: 'Erro ao gerar a cobrança',
+};
+
+export function attemptStatusLabel(status: string): string {
+  return ATTEMPT_STATUS_LABEL[status as AttemptStatus] ?? status;
+}
+
 // Status desconhecido vindo do gateway cai no conservador "ainda não pago":
 // nunca promovemos nem rebaixamos um pedido por algo que não entendemos.
 export function mapOrderStatus(gatewayStatus: string): OrderStatus {

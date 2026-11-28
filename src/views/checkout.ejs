@@ -1,2 +1,2 @@
-<% const conteudo = include('partials/checkout-content', { produto, precoFormatado, idempotencyKey, erros, valores }); %>
+<% const conteudo = include('partials/checkout-content', { produto, precoFormatado, idempotencyKey, erros, errosPorCampo, valores }); %>
 <%- include('layout', { titulo: 'Finalizar compra', body: conteudo }) %>

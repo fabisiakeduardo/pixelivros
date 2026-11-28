@@ -5,23 +5,32 @@
   data-status="<%= pedido.status %>"
   data-attempt-status="<%= ultimaTentativa ? ultimaTentativa.status : '' %>"
 >
-  <h1>Seu pedido</h1>
-  <p class="pedido__resumo">
-    <%= produto.title %> — <strong><%= precoFormatado %></strong>
-  </p>
-  <p class="pedido__id">Pedido <code><%= pedido.id %></code></p>
-
-  <p class="pedido__status">
-    <strong class="status status--<%= pedido.status %>" data-status-label>
-      <%= statusLabel %>
-    </strong>
-  </p>
+  <header class="pedido__cabecalho">
+    <h1>Seu pedido</h1>
+    <p class="pedido__resumo">
+      <%= produto.title %> — <strong><%= precoFormatado %></strong>
+    </p>
+    <p class="pedido__id">Pedido <code><%= pedido.id %></code></p>
+    <p class="pedido__status">
+      <strong class="status status--<%= pedido.status %>" data-status-label>
+        <%= statusLabel %>
+      </strong>
+    </p>
+  </header>
 
   <% if (pedido.status === 'approved') { %>
     <div class="download">
-      <p>Pagamento confirmado! Seu e-book já está disponível:</p>
+      <p class="download__titulo">
+        Pagamento confirmado! Seu e-book já está disponível:
+      </p>
       <a class="botao botao--primario botao--largo"
          href="/pedido/<%= pedido.id %>/download">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"
+             fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 4v11m0 0-4-4m4 4 4-4"/>
+          <path d="M5 19.5h14"/>
+        </svg>
         Baixar e-book (PDF)
       </a>
       <p class="download__aviso">
@@ -34,14 +43,14 @@
   <% if (pixCode) { %>
     <div class="pix">
       <label class="campo">
-        <span>Pix copia e cola</span>
+        <span class="campo__rotulo">Pix copia e cola</span>
         <textarea class="pix__code" readonly rows="3"><%= pixCode %></textarea>
       </label>
       <button class="botao botao--primario botao--largo" type="button"
               data-copiar-pix>
         Copiar código Pix
       </button>
-      <p class="pix__aviso">
+      <p class="pix__aviso" role="status">
         <span class="spinner" aria-hidden="true"></span>
         Aguardando a confirmação do pagamento. Esta página atualiza
         sozinha — pode deixar aberta.
@@ -99,21 +108,54 @@
     </form>
   <% } %>
 
+  <% if (tentativas.length > 0) { %>
+    <section class="tentativas" aria-label="Histórico de pagamento">
+      <h2 class="tentativas__titulo">Histórico de pagamento</h2>
+      <ol class="tentativas__lista">
+        <% for (const tentativa of tentativas) { %>
+          <li class="tentativa">
+            <span class="tentativa__ponto tentativa__ponto--<%= tentativa.status %>"
+                  aria-hidden="true"></span>
+            <div class="tentativa__corpo">
+              <div class="tentativa__linha">
+                <span class="tentativa__numero">
+                  Tentativa <%= tentativa.numero %>
+                </span>
+                <span class="status status--<%= tentativa.status %>">
+                  <%= tentativa.statusLabel %>
+                </span>
+              </div>
+              <span class="tentativa__data"><%= tentativa.dataFormatada %></span>
+              <% if (tentativa.motivo) { %>
+                <span class="tentativa__motivo">
+                  Motivo: <code><%= tentativa.motivo %></code>
+                </span>
+              <% } %>
+            </div>
+          </li>
+        <% } %>
+      </ol>
+    </section>
+  <% } %>
+
   <%# Simulador de notificações: só renderiza com SIMULATOR_ENABLED e só faz sentido com cobrança pendente — o POST vai para /api/pedidos/:id/simulate e o desfecho chega pelo webhook real. %>
   <% if (simulador && ultimaTentativa && ultimaTentativa.status === 'pending') { %>
     <div class="simulador">
-      <p>Simulador de notificações (ambiente de testes):</p>
+      <p class="simulador__titulo">Modo demonstração</p>
+      <p class="simulador__descricao">
+        Simule a resposta do gateway para ver o pedido mudar de status.
+      </p>
       <div class="simulador__botoes">
-        <button class="botao botao--secundario" type="button"
-                data-simulate="approve">Simular aprovação</button>
-        <button class="botao botao--secundario" type="button"
-                data-simulate="decline">Simular recusa</button>
-        <button class="botao botao--secundario" type="button"
-                data-simulate="cancel">Simular cancelamento</button>
+        <button class="botao botao--fantasma" type="button"
+                data-simulate="approve">Aprovar</button>
+        <button class="botao botao--fantasma" type="button"
+                data-simulate="decline">Recusar</button>
+        <button class="botao botao--fantasma" type="button"
+                data-simulate="cancel">Cancelar</button>
       </div>
     </div>
   <% } %>
 
-  <p class="pedido__voltar"><a href="/">Voltar para a loja</a></p>
+  <p class="pedido__voltar"><a href="/">← Voltar para a loja</a></p>
 </section>
 <script src="/js/pedido.js" defer></script>

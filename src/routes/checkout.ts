@@ -15,7 +15,10 @@ import {
   retryPayment,
   type Produto,
 } from '../orders/service.js';
-import { orderStatusLabel } from '../orders/statusMap.js';
+import {
+  attemptStatusLabel,
+  orderStatusLabel,
+} from '../orders/statusMap.js';
 import { renderEbookPdf } from '../pdf/ebook.js';
 
 export const checkoutRouter = Router();
@@ -49,12 +52,21 @@ interface ValoresForm {
   cpf: string;
 }
 
+const formatadorData = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
 function renderCheckout(
   res: Response,
   produto: Produto,
   idempotencyKey: string,
   erros: string[] = [],
   valores: ValoresForm = { name: '', email: '', cpf: '' },
+  errosPorCampo: Partial<Record<keyof ValoresForm, string>> = {},
   status = 200,
 ): void {
   res.status(status).render('checkout', {
@@ -62,6 +74,7 @@ function renderCheckout(
     precoFormatado: formatBRL(produto.price_cents),
     idempotencyKey,
     erros,
+    errosPorCampo,
     valores,
   });
 }
@@ -102,7 +115,28 @@ checkoutRouter.post(
         const erros = [
           ...new Set(parsed.error.issues.map((issue) => issue.message)),
         ];
-        renderCheckout(res, produto, chaveEnviada, erros, valores, 422);
+        // Primeira mensagem de cada campo, para exibir o erro junto do
+        // input além do resumo no topo do formulário.
+        const errosPorCampo: Partial<Record<keyof ValoresForm, string>> =
+          {};
+        for (const issue of parsed.error.issues) {
+          const campo = issue.path[0];
+          if (
+            (campo === 'name' || campo === 'email' || campo === 'cpf') &&
+            errosPorCampo[campo] === undefined
+          ) {
+            errosPorCampo[campo] = issue.message;
+          }
+        }
+        renderCheckout(
+          res,
+          produto,
+          chaveEnviada,
+          erros,
+          valores,
+          errosPorCampo,
+          422,
+        );
         return;
       }
 
@@ -135,7 +169,7 @@ checkoutRouter.get('/pedido/:id', async (req, res, next) => {
       return;
     }
 
-    const { order, product, latestAttempt } = view;
+    const { order, product, attempts, latestAttempt } = view;
     const tentativaErro = latestAttempt?.status === 'error';
     const podeRetentar =
       order.status === 'declined' ||
@@ -148,10 +182,21 @@ checkoutRouter.get('/pedido/:id', async (req, res, next) => {
         ? latestAttempt.pix_code
         : null;
 
+    // Linha do tempo com todas as tentativas de cobrança, da mais
+    // recente para a mais antiga — mostra o ciclo de vida do pagamento.
+    const tentativas = attempts.map((tentativa) => ({
+      numero: tentativa.attempt_no,
+      status: tentativa.status,
+      statusLabel: attemptStatusLabel(tentativa.status),
+      dataFormatada: formatadorData.format(tentativa.created_at),
+      motivo: tentativa.refuse_reason,
+    }));
+
     res.render('pedido', {
       pedido: order,
       produto: product,
       ultimaTentativa: latestAttempt,
+      tentativas,
       precoFormatado: formatBRL(order.amount_cents),
       statusLabel: orderStatusLabel(order.status),
       pixCode,
