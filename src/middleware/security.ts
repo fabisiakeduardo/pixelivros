@@ -13,8 +13,12 @@ export const securityHeaders = helmet({
   },
 });
 
-// Proteção contra CSRF em POSTs de formulário: exige Origin (ou Referer,
-// como fallback) apontando para o mesmo host da requisição.
+// Proteção contra CSRF em POSTs de formulário. A app não usa cookies nem
+// sessão, então o risco de um POST forjado por outro site é baixo — o
+// check existe como camada extra: rejeita quando um sinal explícito de
+// cross-origin aparece (`Sec-Fetch-Site: cross-site`, ou Origin/Referer
+// de outro host) e deixa passar quando os cabeçalhos estão ausentes —
+// navegadores com extensões de privacidade podem suprimi-los.
 //
 // Aplicar SOMENTE nas rotas de formulário (routes/pages.ts). Não usar nas
 // rotas de webhook: o gateway envia POSTs sem Origin/Referer e a
@@ -24,26 +28,39 @@ export function originCheck(
   res: Response,
   next: NextFunction,
 ): void {
-  const fonte = req.get('origin') ?? req.get('referer');
-  let hostFonte: string | null = null;
-  if (fonte) {
-    try {
-      hostFonte = new URL(fonte).host;
-    } catch {
-      hostFonte = null;
-    }
+  const negar = (): void => {
+    res.status(403).render('erro', {
+      titulo: 'Acesso negado',
+      status: 403,
+      mensagem: 'Requisição rejeitada: origem diferente do site.',
+    });
+  };
+
+  const fetchSite = req.get('sec-fetch-site');
+  if (fetchSite === 'cross-site') {
+    negar();
+    return;
   }
 
-  if (hostFonte !== null && hostFonte === req.get('host')) {
+  const fonte = req.get('origin') ?? req.get('referer');
+  if (fonte === undefined) {
     next();
     return;
   }
 
-  res.status(403).render('erro', {
-    titulo: 'Acesso negado',
-    status: 403,
-    mensagem: 'Requisição rejeitada: origem ausente ou diferente do site.',
-  });
+  let hostFonte: string | null = null;
+  try {
+    hostFonte = new URL(fonte).host;
+  } catch {
+    hostFonte = null;
+  }
+
+  if (hostFonte === req.get('host')) {
+    next();
+    return;
+  }
+
+  negar();
 }
 
 // A app é exposta diretamente (compose publica a porta 3000, sem proxy

@@ -46,10 +46,38 @@ test('GET /healthz responde 200 ok', async () => {
   assert.equal(await res.text(), 'ok');
 });
 
-test('POST em rota de formulário sem Origin nem Referer → 403', async () => {
+test('POST sem Origin/Referer passa pelo originCheck (sem sinal cross-origin)', async () => {
   const res = await fetch(`${baseUrl}/checkout`, {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: 'name=Fulano+de+Tal&email=fulano%40exemplo.com&cpf=12345678909',
+  });
+
+  // Passou pelo originCheck e caiu na validação do handler: o corpo não
+  // traz idempotency_key, então o schema rejeita com 422.
+  assert.equal(res.status, 422);
+});
+
+test('POST com Origin de outro host → 403', async () => {
+  const res = await fetch(`${baseUrl}/checkout`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/x-www-form-urlencoded',
+      origin: 'https://site-malicioso.example',
+    },
+    body: 'name=Fulano+de+Tal&email=fulano%40exemplo.com&cpf=12345678909',
+  });
+
+  assert.equal(res.status, 403);
+});
+
+test('POST com Sec-Fetch-Site cross-site → 403', async () => {
+  const res = await fetch(`${baseUrl}/checkout`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/x-www-form-urlencoded',
+      'sec-fetch-site': 'cross-site',
+    },
     body: 'name=Fulano+de+Tal&email=fulano%40exemplo.com&cpf=12345678909',
   });
 
